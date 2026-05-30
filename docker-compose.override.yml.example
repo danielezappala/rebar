@@ -1,0 +1,10 @@
+services:
+  # Usa questo file per override locali (es. esporre porte db/redis)
+  # Rinomina questo file in docker-compose.override.yml e Docker Compose lo caricherà automaticamente.
+  postgres:
+    ports:
+      - "5432:5432"
+  
+  redis:
+    ports:
+      - "6379:6379"
