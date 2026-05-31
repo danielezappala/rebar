@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { getAuditEvents, type AuditFilters } from './api';
 import { Button } from '@/components/ui/button';
@@ -36,6 +38,10 @@ const AuditPage: React.FC = () => {
   const [pendingFilters, setPendingFilters] = useState<AuditFilters>({});
   const [pendingAction, setPendingAction] = useState('_all');
   const [pendingEntityType, setPendingEntityType] = useState('_all');
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const limit = 20;
   const { t } = useTranslation();
 
@@ -78,8 +84,8 @@ const AuditPage: React.FC = () => {
           <Select
             value={pendingAction}
             onValueChange={(val) => {
-              setPendingAction(val);
-              setPendingFilters((f) => ({ ...f, action: val === '_all' ? undefined : val }));
+              setPendingAction(val ?? '_all');
+              setPendingFilters((f) => ({ ...f, action: val === '_all' || !val ? undefined : val }));
             }}
           >
             <SelectTrigger className="w-auto">
@@ -97,8 +103,8 @@ const AuditPage: React.FC = () => {
           <Select
             value={pendingEntityType}
             onValueChange={(val) => {
-              setPendingEntityType(val);
-              setPendingFilters((f) => ({ ...f, entity_type: val === '_all' ? undefined : val }));
+              setPendingEntityType(val ?? '_all');
+              setPendingFilters((f) => ({ ...f, entity_type: val === '_all' || !val ? undefined : val }));
             }}
           >
             <SelectTrigger className="w-auto">
@@ -143,14 +149,15 @@ const AuditPage: React.FC = () => {
         </div>
       </form>
 
-      <Card className="overflow-hidden">
+      <Card>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{t('audit.col.user')}</TableHead>
               <TableHead>{t('audit.col.action')}</TableHead>
-              <TableHead>{t('audit.col.entity')}</TableHead>
-              <TableHead>{t('audit.col.date')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('audit.col.entity')}</TableHead>
+              <TableHead className="hidden md:table-cell">{t('audit.col.date')}</TableHead>
+              <TableHead className="sm:hidden w-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -162,31 +169,52 @@ const AuditPage: React.FC = () => {
               </TableRow>
             )}
             {data?.items.map((event) => (
-              <TableRow key={event.id} className="hover:bg-gray-50">
-                <TableCell>
-                  <div className="text-sm font-medium text-gray-900">{event.actor_email}</div>
-                  {event.actor_id && (
-                    <div className="text-xs text-gray-400">id:{event.actor_id}</div>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <code className="text-sm bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">
-                    {event.action}
-                  </code>
-                </TableCell>
-                <TableCell className="text-sm text-gray-700">
-                  <span className="text-gray-400">{event.entity_type}</span>
-                  {event.entity_label && (
-                    <span className="ml-1 font-medium">{event.entity_label}</span>
-                  )}
-                  {event.entity_id && (
-                    <span className="ml-1 text-gray-400 text-xs">#{event.entity_id}</span>
-                  )}
-                </TableCell>
-                <TableCell className="text-sm text-gray-600">
-                  {new Date(event.created_at).toLocaleString('it-IT')}
-                </TableCell>
-              </TableRow>
+              <React.Fragment key={event.id}>
+                <TableRow className="hover:bg-gray-50">
+                  <TableCell>
+                    <div className="text-sm font-medium text-gray-900">{event.actor_email}</div>
+                    {event.actor_id && (
+                      <div className="text-xs text-gray-400">id:{event.actor_id}</div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <code className="text-sm bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono inline-block max-w-full break-all">
+                      {event.action}
+                    </code>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell text-sm text-gray-700">
+                    <span className="text-gray-400">{event.entity_type}</span>
+                    {event.entity_label && (
+                      <span className="ml-1 font-medium">{event.entity_label}</span>
+                    )}
+                    {event.entity_id && (
+                      <span className="ml-1 text-gray-400 text-xs">#{event.entity_id}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-sm text-gray-600 whitespace-nowrap">
+                    {new Date(event.created_at).toLocaleString('it-IT')}
+                  </TableCell>
+                  <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(event.id)}>
+                    <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(event.id) && 'rotate-180')} />
+                  </TableCell>
+                </TableRow>
+                {expanded.has(event.id) && (
+                  <TableRow className="sm:hidden">
+                    <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                        <dt className="text-gray-400 leading-6">{t('audit.col.entity')}</dt>
+                        <dd className="leading-6">
+                          <span className="text-gray-400">{event.entity_type}</span>
+                          {event.entity_label && <span className="ml-1 font-medium text-gray-700">{event.entity_label}</span>}
+                          {event.entity_id && <span className="ml-1 text-gray-400 text-xs">#{event.entity_id}</span>}
+                        </dd>
+                        <dt className="text-gray-400 leading-6">{t('audit.col.date')}</dt>
+                        <dd className="text-gray-700 leading-6">{new Date(event.created_at).toLocaleString('it-IT')}</dd>
+                      </dl>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </React.Fragment>
             ))}
           </TableBody>
         </Table>

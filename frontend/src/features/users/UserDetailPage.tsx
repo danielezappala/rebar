@@ -133,7 +133,7 @@ const UserDetailPage: React.FC = () => {
             <div className="flex gap-2 pt-4 border-t border-gray-100">
               <Select
                 value={selectedRole}
-                onValueChange={setSelectedRole}
+                onValueChange={(val) => setSelectedRole(val ?? '')}
               >
                 <SelectTrigger className="flex-1">
                   <SelectValue placeholder={t('users.select_role')} />

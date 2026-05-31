@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getUsers, deactivateUser } from './api';
 import { triggerExportUsers } from '../jobs/api';
 import Badge from '../../components/ui/Badge';
 import { usePermission } from '../../hooks/usePermission';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import {
@@ -25,6 +27,10 @@ const UsersPage: React.FC = () => {
   const limit = 20;
   const canWrite = usePermission('users.write');
   const canDelete = usePermission('users.delete');
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const canTriggerJobs = usePermission('jobs.trigger');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -94,16 +100,17 @@ const UsersPage: React.FC = () => {
         )}
       </form>
 
-      <Card className="overflow-hidden">
+      <Card>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{t('users.col.user')}</TableHead>
-              <TableHead>{t('users.col.roles')}</TableHead>
-              <TableHead>{t('users.col.status')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('users.col.roles')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('users.col.status')}</TableHead>
               {(canWrite || canDelete) && (
                 <TableHead className="text-right">{t('users.col.actions')}</TableHead>
               )}
+              <TableHead className="sm:hidden w-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -115,7 +122,8 @@ const UsersPage: React.FC = () => {
               </TableRow>
             )}
             {data?.items.map((user) => (
-              <TableRow key={user.id} className="hover:bg-gray-50">
+              <React.Fragment key={user.id}>
+              <TableRow className="hover:bg-gray-50">
                 <TableCell>
                   <div className="flex items-center gap-3">
                     {user.avatar_url ? (
@@ -136,7 +144,7 @@ const UsersPage: React.FC = () => {
                     </div>
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <div className="flex flex-wrap gap-1">
                     {user.roles.length === 0 ? (
                       <span className="text-sm text-gray-400">—</span>
@@ -147,19 +155,17 @@ const UsersPage: React.FC = () => {
                     )}
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <Badge variant={user.is_active ? 'success' : 'destructive'}>
                     {user.is_active ? t('common.status.active') : t('common.status.deactivated')}
                   </Badge>
                 </TableCell>
                 {(canWrite || canDelete) && (
-                  <TableCell className="text-right space-x-3">
+                  <TableCell className="text-right space-x-3 whitespace-nowrap">
                     {canWrite && (
-                      <Button variant="link" size="sm" asChild>
-                        <Link to={`/users/${user.id}`}>
-                          {t('common.edit')}
-                        </Link>
-                      </Button>
+                      <Link to={`/users/${user.id}`} className={buttonVariants({ variant: "link", size: "sm" })}>
+                        {t('common.edit')}
+                      </Link>
                     )}
                     {canDelete && user.is_active && (
                       <Button
@@ -177,7 +183,33 @@ const UsersPage: React.FC = () => {
                     )}
                   </TableCell>
                 )}
+                <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(user.id)}>
+                  <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(user.id) && 'rotate-180')} />
+                </TableCell>
               </TableRow>
+              {expanded.has(user.id) && (
+                <TableRow className="sm:hidden">
+                  <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                    <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                      <dt className="text-gray-400 leading-6">{t('users.col.roles')}</dt>
+                      <dd className="leading-6">
+                        {user.roles.length === 0 ? (
+                          <span className="text-gray-400">—</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1">{user.roles.map(r => <Badge key={r.key} variant="default">{r.name}</Badge>)}</div>
+                        )}
+                      </dd>
+                      <dt className="text-gray-400 leading-6">{t('users.col.status')}</dt>
+                      <dd className="leading-6">
+                        <Badge variant={user.is_active ? 'success' : 'destructive'}>
+                          {user.is_active ? t('common.status.active') : t('common.status.deactivated')}
+                        </Badge>
+                      </dd>
+                    </dl>
+                  </TableCell>
+                </TableRow>
+              )}
+              </React.Fragment>
             ))}
           </TableBody>
         </Table>

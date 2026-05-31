@@ -1,33 +1,65 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'destructive' | 'outline' | 'discovery' | 'info';
+/* ── Lozenge variants ────────────────────────────────────────────────────── */
+type BadgeVariant =
+  | 'default' | 'info'
+  | 'success'
+  | 'warning'
+  | 'destructive'
+  | 'discovery'
+  | 'outline'
+  | 'gray' | 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'teal' | 'orange';
+
+type BadgeSize = 'default' | 'soft';
 
 interface BadgeProps {
   children: React.ReactNode;
   variant?: BadgeVariant;
+  size?: BadgeSize;
+  dot?: boolean;
   className?: string;
 }
 
-const variantClasses: Record<BadgeVariant, string> = {
-  default:     'bg-[var(--ads-info-bg)]       text-[var(--ads-info-fg)]',
-  info:        'bg-[var(--ads-info-bg)]       text-[var(--ads-info-fg)]',
-  success:     'bg-[var(--ads-success-bg)]    text-[var(--ads-success-fg)]',
-  warning:     'bg-[var(--ads-warning-bg)]    text-[var(--ads-warning-fg)]',
-  destructive: 'bg-[var(--ads-danger-bg)]     text-[var(--ads-danger-fg)]',
-  discovery:   'bg-[var(--ads-discovery-bg)]  text-[var(--ads-discovery-fg)]',
-  outline:     'border border-[var(--border)]  text-[var(--muted-foreground)] bg-transparent',
+const variantClass: Record<BadgeVariant, string> = {
+  default:     'lz-blue',
+  info:        'lz-blue',
+  success:     'lz-green',
+  warning:     'lz-yellow',
+  destructive: 'lz-red',
+  discovery:   'lz-purple',
+  outline:     '',
+  gray:        'lz-gray',
+  blue:        'lz-blue',
+  green:       'lz-green',
+  yellow:      'lz-yellow',
+  red:         'lz-red',
+  purple:      'lz-purple',
+  teal:        'lz-teal',
+  orange:      'lz-orange',
 };
 
-const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', className = '' }) => {
+const Badge: React.FC<BadgeProps> = ({
+  children,
+  variant = 'default',
+  size = 'default',
+  dot = false,
+  className = '',
+}) => {
+  const isOutline = variant === 'outline';
+
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium',
-        variantClasses[variant],
-        className
+        'lz',
+        size === 'soft' && 'lz-soft',
+        isOutline
+          ? 'border border-[var(--border)] text-[var(--text-subtlest)] bg-transparent rounded-[var(--r-xs)]'
+          : variantClass[variant],
+        className,
       )}
     >
+      {dot && <span className="dot" />}
       {children}
     </span>
   );

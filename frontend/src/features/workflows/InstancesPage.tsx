@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getInstances, getDefinitions } from './api';
@@ -27,6 +29,10 @@ const InstancesPage: React.FC = () => {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
   const [entityType, setEntityType] = useState('');
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const [defId, setDefId] = useState<number | undefined>();
   const [defIdSelect, setDefIdSelect] = useState('_all');
   const [currentState, setCurrentState] = useState('');
@@ -67,8 +73,8 @@ const InstancesPage: React.FC = () => {
         <Select
           value={defIdSelect}
           onValueChange={(val) => {
-            setDefIdSelect(val);
-            setDefId(val === '_all' ? undefined : Number(val));
+            setDefIdSelect(val ?? '_all');
+            setDefId(val === '_all' || !val ? undefined : Number(val));
             setPage(0);
           }}
         >
@@ -103,32 +109,52 @@ const InstancesPage: React.FC = () => {
 
       {data && (
         <>
-          <Card className="overflow-hidden">
+          <Card>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('workflows.col.entity')}</TableHead>
-                  <TableHead>{t('workflows.col.definition')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('workflows.col.definition')}</TableHead>
                   <TableHead>{t('workflows.col.state')}</TableHead>
-                  <TableHead>{t('workflows.col.created')}</TableHead>
-                  <TableHead>{t('workflows.col.completed')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('workflows.col.created')}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t('workflows.col.completed')}</TableHead>
+                  <TableHead className="sm:hidden w-8" />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.items.map(inst => {
                   const stateConfig = inst.definition.states.find(s => s.name === inst.current_state);
                   return (
-                    <TableRow key={inst.id} className="hover:bg-gray-50">
-                      <TableCell className="font-mono text-xs text-gray-700">
-                        <Link to={`/workflows/instances/${inst.id}`} className="hover:text-blue-600">
-                          {inst.entity_type}:{inst.entity_id}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-gray-700">{inst.definition.name}</TableCell>
-                      <TableCell><StateBadge state={stateConfig} /></TableCell>
-                      <TableCell className="text-gray-500 text-xs">{new Date(inst.created_at).toLocaleString()}</TableCell>
-                      <TableCell className="text-gray-500 text-xs">{inst.completed_at ? new Date(inst.completed_at).toLocaleString() : '—'}</TableCell>
-                    </TableRow>
+                    <React.Fragment key={inst.id}>
+                      <TableRow className="hover:bg-gray-50">
+                        <TableCell className="font-mono text-xs text-gray-700">
+                          <Link to={`/workflows/instances/${inst.id}`} className="hover:text-blue-600">
+                            {inst.entity_type}:{inst.entity_id}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell text-gray-700">{inst.definition.name}</TableCell>
+                        <TableCell><StateBadge state={stateConfig} /></TableCell>
+                        <TableCell className="hidden sm:table-cell text-gray-500 text-xs whitespace-nowrap">{new Date(inst.created_at).toLocaleString()}</TableCell>
+                        <TableCell className="hidden md:table-cell text-gray-500 text-xs whitespace-nowrap">{inst.completed_at ? new Date(inst.completed_at).toLocaleString() : '—'}</TableCell>
+                        <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(inst.id)}>
+                          <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(inst.id) && 'rotate-180')} />
+                        </TableCell>
+                      </TableRow>
+                      {expanded.has(inst.id) && (
+                        <TableRow className="sm:hidden">
+                          <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                            <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                              <dt className="text-gray-400 leading-6">{t('workflows.col.definition')}</dt>
+                              <dd className="text-gray-700 leading-6">{inst.definition.name}</dd>
+                              <dt className="text-gray-400 leading-6">{t('workflows.col.created')}</dt>
+                              <dd className="text-gray-700 leading-6 whitespace-nowrap">{new Date(inst.created_at).toLocaleString()}</dd>
+                              <dt className="text-gray-400 leading-6">{t('workflows.col.completed')}</dt>
+                              <dd className="text-gray-700 leading-6 whitespace-nowrap">{inst.completed_at ? new Date(inst.completed_at).toLocaleString() : '—'}</dd>
+                            </dl>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </React.Fragment>
                   );
                 })}
               </TableBody>

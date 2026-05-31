@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getJobs, triggerExportUsers } from './api';
@@ -42,6 +44,10 @@ function formatDuration(startedAt: string | null, completedAt: string | null): s
 const JobsPage: React.FC = () => {
   const [skip, setSkip] = useState(0);
   const [statusFilter, setStatusFilter] = useState('_all');
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const navigate = useNavigate();
   const limit = 20;
   const canTrigger = usePermission('jobs.trigger');
@@ -89,7 +95,7 @@ const JobsPage: React.FC = () => {
       <div className="mb-4">
         <Select
           value={statusFilter}
-          onValueChange={(val) => { setStatusFilter(val); setSkip(0); }}
+          onValueChange={(val) => { setStatusFilter(val ?? '_all'); setSkip(0); }}
         >
           <SelectTrigger className="w-auto">
             <SelectValue />
@@ -105,15 +111,16 @@ const JobsPage: React.FC = () => {
         </Select>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{t('jobs.col.task')}</TableHead>
               <TableHead>{t('jobs.col.status')}</TableHead>
-              <TableHead>{t('jobs.col.started_by')}</TableHead>
-              <TableHead>{t('jobs.col.created')}</TableHead>
-              <TableHead>{t('jobs.col.duration')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('jobs.col.created')}</TableHead>
+              <TableHead className="hidden md:table-cell">{t('jobs.col.started_by')}</TableHead>
+              <TableHead className="hidden md:table-cell">{t('jobs.col.duration')}</TableHead>
+              <TableHead className="sm:hidden w-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -125,31 +132,45 @@ const JobsPage: React.FC = () => {
               </TableRow>
             )}
             {data?.items.map((job) => (
-              <TableRow key={job.id} className="hover:bg-gray-50">
-                <TableCell>
-                  <Link
-                    to={`/jobs/${job.id}`}
-                    className="text-sm font-medium text-blue-600 hover:text-blue-800"
-                  >
-                    {job.task_name}
-                  </Link>
-                  <div className="text-xs text-gray-400 mt-0.5">#{job.id}</div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={STATUS_VARIANTS[job.status]}>
-                    {STATUS_LABELS[job.status]}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-sm text-gray-600">
-                  {job.creator_email || '—'}
-                </TableCell>
-                <TableCell className="text-sm text-gray-600">
-                  {new Date(job.created_at).toLocaleString('it-IT')}
-                </TableCell>
-                <TableCell className="text-sm text-gray-600">
-                  {formatDuration(job.started_at, job.completed_at)}
-                </TableCell>
-              </TableRow>
+              <React.Fragment key={job.id}>
+                <TableRow className="hover:bg-gray-50">
+                  <TableCell>
+                    <Link to={`/jobs/${job.id}`} className="text-sm font-medium text-blue-600 hover:text-blue-800">
+                      {job.task_name}
+                    </Link>
+                    <div className="text-xs text-gray-400 mt-0.5">#{job.id}</div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={STATUS_VARIANTS[job.status]}>{STATUS_LABELS[job.status]}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell text-sm text-gray-600 whitespace-nowrap">
+                    {new Date(job.created_at).toLocaleString('it-IT')}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-sm text-gray-600">
+                    {job.creator_email || '—'}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell text-sm text-gray-600">
+                    {formatDuration(job.started_at, job.completed_at)}
+                  </TableCell>
+                  <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(job.id)}>
+                    <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(job.id) && 'rotate-180')} />
+                  </TableCell>
+                </TableRow>
+                {expanded.has(job.id) && (
+                  <TableRow className="sm:hidden">
+                    <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                        <dt className="text-gray-400 leading-6">{t('jobs.col.created')}</dt>
+                        <dd className="text-gray-700 leading-6 whitespace-nowrap">{new Date(job.created_at).toLocaleString('it-IT')}</dd>
+                        <dt className="text-gray-400 leading-6">{t('jobs.col.started_by')}</dt>
+                        <dd className="text-gray-700 leading-6">{job.creator_email || '—'}</dd>
+                        <dt className="text-gray-400 leading-6">{t('jobs.col.duration')}</dt>
+                        <dd className="text-gray-700 leading-6">{formatDuration(job.started_at, job.completed_at)}</dd>
+                      </dl>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </React.Fragment>
             ))}
           </TableBody>
         </Table>

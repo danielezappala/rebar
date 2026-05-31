@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -5,96 +7,161 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Atlassian Design System — Light theme
-  Token reference: https://atlassian.design/foundations/color-new/color-palette-new/
+  Design System — Praxa / Atlassian-inspired
+  Brand: violet #5E2BD6 (swappable)
+  Sidebar: ink dark #1A1D2B
+  Status palette: gray / blue / green / yellow / red / purple / teal / orange
 */
 :root {
   /* ── Typography ─────────────────────────────────────────────────────────── */
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 14px;
-  line-height: 1.42857143;
+  line-height: 1.45;
   font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* ── Atlassian Color Tokens ──────────────────────────────────────────────
-     Neutral scale: N0…N900  (oklch approximations of ADS hex values)
-     Blue scale:   B50…B600
-     Semantic: success/warning/danger/discovery                              */
+  /* ── Brand (violet — default) ────────────────────────────────────────────  */
+  --brand:            #5E2BD6;
+  --brand-bold:       #4B1FB0;
+  --brand-hover:      #6B3CE0;
+  --brand-press:      #431BA0;
+  --brand-subtle-bg:  #F3F0FF;
+  --brand-subtle-bd:  #E2DAFB;
+  --brand-subtle-tx:  #4B30B5;
+  --brand-ring:       rgba(94, 43, 214, 0.35);
 
-  /* Background — N10 (#F7F8F9) */
-  --background:         oklch(0.977 0.003 261);
-  /* Foreground — N900 (#172B4D) */
-  --foreground:         oklch(0.222 0.058 261);
+  /* ── Neutral scale ───────────────────────────────────────────────────────  */
+  --n0:   #FFFFFF;
+  --n10:  #F7F8FA;
+  --n20:  #F1F2F4;
+  --n30:  #E4E6EB;
+  --n40:  #DCDFE4;
+  --n50:  #C1C7D0;
+  --n60:  #B3B9C4;
+  --n70:  #8C95A6;
+  --n200: #626F86;
+  --n300: #44546F;
+  --n400: #2E3A52;
+  --n800: #172B4D;
 
-  /* Card — white (#FFFFFF) */
-  --card:               oklch(1 0 0);
-  --card-foreground:    oklch(0.400 0.048 261); /* N800 #44546F */
+  /* ── Text ────────────────────────────────────────────────────────────────  */
+  --text:          #172B4D;
+  --text-subtle:   #44546F;
+  --text-subtlest: #626F86;
+  --text-disabled: #9AA3B5;
 
-  --popover:            oklch(1 0 0);
-  --popover-foreground: oklch(0.222 0.058 261);
+  /* ── Surfaces ────────────────────────────────────────────────────────────  */
+  --surface:        #FFFFFF;
+  --surface-sunken: #F7F8FA;
+  --surface-hover:  #F1F2F4;
+  --surface-active: #E9EBEF;
+  --page-bg:        #F4F5F7;
 
-  /* Primary — B400 (#0C66E4) Atlassian Blue */
-  --primary:            oklch(0.510 0.201 261);
-  --primary-foreground: oklch(1 0 0);
+  /* ── Borders ─────────────────────────────────────────────────────────────  */
+  --border-color:        #E4E6EB;
+  --border-strong:  #DCDFE4;
+  --border-bold:    #C1C7D0;
 
-  /* Secondary — N20 (#F1F2F4) */
-  --secondary:            oklch(0.960 0.004 261);
-  --secondary-foreground: oklch(0.400 0.048 261);
+  /* ── Ink sidebar ─────────────────────────────────────────────────────────  */
+  --ink:        #1A1D2B;
+  --ink-2:      #232739;
+  --ink-3:      #2C3145;
+  --ink-line:   #313650;
+  --ink-tx:     #B7BECE;
+  --ink-tx-dim: #79808F;
+  --ink-tx-br:  #FFFFFF;
 
-  /* Muted — N20 + N500 */
-  --muted:            oklch(0.960 0.004 261);
-  --muted-foreground: oklch(0.500 0.040 261); /* N500 #626F86 */
+  /* ── Shadows (elevation) ─────────────────────────────────────────────────  */
+  --sh-raised:  0 1px 1px rgba(9,30,66,.12), 0 0 1px rgba(9,30,66,.18);
+  --sh-card:    0 1px 2px rgba(9,30,66,.10), 0 0 1px rgba(9,30,66,.14);
+  --sh-pop:     0 4px 12px -2px rgba(9,30,66,.18), 0 0 1px rgba(9,30,66,.28);
+  --sh-overlay: 0 8px 16px -4px rgba(9,30,66,.22), 0 0 1px rgba(9,30,66,.30);
 
-  /* Accent — subtle blue tint */
-  --accent:            oklch(0.940 0.030 261); /* B50 #E9F2FF */
-  --accent-foreground: oklch(0.510 0.201 261);
+  /* ── Status palette ──────────────────────────────────────────────────────  */
+  --st-gray-bg:   #EBECF0; --st-gray-tx:   #44546F;
+  --st-blue-bg:   #E9F2FF; --st-blue-tx:   #0852CC;
+  --st-green-bg:  #DDF6E8; --st-green-tx:  #1A6B47;
+  --st-yellow-bg: #FCF3D4; --st-yellow-tx: #7A5A00;
+  --st-red-bg:    #FFECEB; --st-red-tx:    #B0301F;
+  --st-purple-bg: #F3F0FF; --st-purple-tx: #5B41B0;
+  --st-teal-bg:   #E2F7FB; --st-teal-tx:   #1B6A80;
+  --st-orange-bg: #FFF0E6; --st-orange-tx: #B5510D;
 
-  /* Destructive — R400 (#C9372C) */
-  --destructive: oklch(0.510 0.200 22);
+  /* ── Radii ───────────────────────────────────────────────────────────────  */
+  --r-xs:   4px;
+  --r-sm:   6px;
+  --r-md:   8px;
+  --r-lg:   12px;
+  --r-xl:   16px;
+  --r-pill: 999px;
 
-  /* Border — N30 (#DCDFE4) */
-  --border: oklch(0.893 0.008 261);
-  --input:  oklch(0.893 0.008 261);
+  /* ── Layout ──────────────────────────────────────────────────────────────  */
+  --sidebar-w: 248px;
+  --topbar-h:  56px;
 
-  /* Ring — B400 for focus */
-  --ring: oklch(0.510 0.201 261);
+  /* ── shadcn / Tailwind semantic tokens ───────────────────────────────────  */
+  --background:         #F4F5F7;
+  --foreground:         #172B4D;
+  --card:               #FFFFFF;
+  --card-foreground:    #44546F;
+  --popover:            #FFFFFF;
+  --popover-foreground: #172B4D;
+
+  /* Primary = brand violet */
+  --primary:            #5E2BD6;
+  --primary-foreground: #FFFFFF;
+
+  --secondary:            #F1F2F4;
+  --secondary-foreground: #44546F;
+
+  --muted:            #F1F2F4;
+  --muted-foreground: #626F86;
+
+  --accent:            #F3F0FF;
+  --accent-foreground: #4B30B5;
+
+  --destructive: #B0301F;
+
+  --border: #E4E6EB;
+  --input:  #DCDFE4;
+  --ring:   #5E2BD6;
+
+  --radius: 0.375rem; /* 6px — r-sm */
 
   /* Charts */
-  --chart-1: oklch(0.510 0.201 261); /* B400 */
-  --chart-2: oklch(0.520 0.130 155); /* G300 */
-  --chart-3: oklch(0.510 0.160 279); /* P300 */
-  --chart-4: oklch(0.790 0.170 83);  /* Y400 */
-  --chart-5: oklch(0.510 0.200 22);  /* R400 */
+  --chart-1: #5E2BD6;
+  --chart-2: #1A6B47;
+  --chart-3: #0852CC;
+  --chart-4: #B5510D;
+  --chart-5: #B0301F;
 
-  /* Radius — Atlassian uses 3-4px for components, 8px for containers */
-  --radius: 0.25rem; /* 4px */
-
-  /* ── ADS Semantic extras (for Badge / custom uses) ────────────────────── */
-  --ads-success-bg:   oklch(0.960 0.040 155); /* G50  #DCFFF1 */
-  --ads-success-fg:   oklch(0.520 0.130 155); /* G400 #1F845A */
-  --ads-warning-bg:   oklch(0.970 0.060 83);  /* Y50  #FFF7D6 */
-  --ads-warning-fg:   oklch(0.540 0.120 70);  /* Y800 #7F5F01 */
-  --ads-danger-bg:    oklch(0.960 0.040 22);  /* R50  #FFECEB */
-  --ads-danger-fg:    oklch(0.510 0.200 22);  /* R400 #C9372C */
-  --ads-discovery-bg: oklch(0.950 0.040 279); /* P50  #F3F0FF */
-  --ads-discovery-fg: oklch(0.510 0.160 279); /* P300 #6E5DC6*/
-  --ads-info-bg:      oklch(0.940 0.030 261); /* B50  #E9F2FF */
-  --ads-info-fg:      oklch(0.510 0.201 261); /* B400 #0C66E4 */
+  /* ADS-compat semantic extras (keep Badge backward-compat) */
+  --ads-success-bg:   #DDF6E8;
+  --ads-success-fg:   #1A6B47;
+  --ads-warning-bg:   #FCF3D4;
+  --ads-warning-fg:   #7A5A00;
+  --ads-danger-bg:    #FFECEB;
+  --ads-danger-fg:    #B0301F;
+  --ads-discovery-bg: #F3F0FF;
+  --ads-discovery-fg: #5B41B0;
+  --ads-info-bg:      #E9F2FF;
+  --ads-info-fg:      #0852CC;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text);
 }
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
 
   --color-background:         var(--background);
   --color-foreground:         var(--foreground);
@@ -120,18 +187,114 @@ body {
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* ADS radius scale */
-  --radius-sm: 0.1875rem; /* 3px */
-  --radius-md: 0.25rem;   /* 4px */
-  --radius-lg: 0.5rem;    /* 8px */
-  --radius-xl: 0.75rem;   /* 12px */
+  /* Ink palette for Tailwind utilities */
+  --color-ink:        var(--ink);
+  --color-ink-2:      var(--ink-2);
+  --color-ink-3:      var(--ink-3);
+  --color-ink-line:   var(--ink-line);
+  --color-ink-tx:     var(--ink-tx);
+  --color-ink-tx-dim: var(--ink-tx-dim);
+
+  /* Surface utilities */
+  --color-surface:        var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover:  var(--surface-hover);
+  --color-page-bg:        var(--page-bg);
+
+  /* Border variants */
+  --color-border-strong: var(--border-strong);
+  --color-border-bold:   var(--border-bold);
+
+  /* Text variants */
+  --color-text-subtle:    var(--text-subtle);
+  --color-text-subtlest:  var(--text-subtlest);
+  --color-text-disabled:  var(--text-disabled);
+
+  /* Brand subtle */
+  --color-brand-subtle-bg: var(--brand-subtle-bg);
+  --color-brand-subtle-tx: var(--brand-subtle-tx);
+  --color-brand-subtle-bd: var(--brand-subtle-bd);
+
+  /* Radius scale */
+  --radius-xs:   var(--r-xs);
+  --radius-sm:   var(--r-sm);
+  --radius-md:   var(--r-md);
+  --radius-lg:   var(--r-lg);
+  --radius-xl:   var(--r-xl);
+  --radius-pill: var(--r-pill);
+
+  /* Shadows */
+  --shadow-raised:  var(--sh-raised);
+  --shadow-card:    var(--sh-card);
+  --shadow-pop:     var(--sh-pop);
+  --shadow-overlay: var(--sh-overlay);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--n50) transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--n50); border-radius: 999px;
+    border: 2px solid transparent; background-clip: content-box;
   }
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* ── Lozenge / Badge ─────────────────────────────────────────────────────── */
+.lz {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  padding: 2px 8px; border-radius: var(--r-xs);
+  text-transform: uppercase; white-space: nowrap; line-height: 1.5;
+}
+.lz-soft { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 12px; }
+.lz .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; flex: none; }
+.lz-gray   { background: var(--st-gray-bg);   color: var(--st-gray-tx); }
+.lz-blue   { background: var(--st-blue-bg);   color: var(--st-blue-tx); }
+.lz-green  { background: var(--st-green-bg);  color: var(--st-green-tx); }
+.lz-yellow { background: var(--st-yellow-bg); color: var(--st-yellow-tx); }
+.lz-red    { background: var(--st-red-bg);    color: var(--st-red-tx); }
+.lz-purple { background: var(--st-purple-bg); color: var(--st-purple-tx); }
+.lz-teal   { background: var(--st-teal-bg);   color: var(--st-teal-tx); }
+.lz-orange { background: var(--st-orange-bg); color: var(--st-orange-tx); }
+
+/* ── Progress bar ────────────────────────────────────────────────────────── */
+.pbar { height: 7px; border-radius: 999px; background: var(--n30); overflow: hidden; }
+.pbar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+.pbar.thin { height: 5px; }
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+.card-base {
+  background: var(--surface); border: 1px solid var(--border-color);
+  border-radius: var(--r-md); box-shadow: var(--sh-card);
+}
+
+/* ── Page entry animation ────────────────────────────────────────────────── */
+@keyframes rise {
+  from { opacity: .4; transform: translateY(5px); }
+  to   { opacity: 1;  transform: none; }
+}
+.page-rise { animation: rise .34s cubic-bezier(.2,.7,.3,1) both; }
+
+/* ── Topbar search ───────────────────────────────────────────────────────── */
+.topbar-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface-sunken); border: 1px solid var(--border-color);
+  border-radius: var(--r-sm); padding: 6px 11px;
+  color: var(--text-subtlest); font-size: 13px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.topbar-search:focus-within {
+  background: #fff; border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+.topbar-search input {
+  border: none; background: none; outline: none;
+  flex: 1; font-size: 13px; color: var(--text); font-family: inherit;
 }

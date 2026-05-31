@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getRoles, createRole, deleteRole } from './api';
 import Badge from '../../components/ui/Badge';
 import { usePermission } from '../../hooks/usePermission';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +25,10 @@ const RolesPage: React.FC = () => {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [newRole, setNewRole] = useState({ key: '', name: '', description: '' });
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const { t } = useTranslation();
 
   const { data, isLoading, isError } = useQuery({
@@ -106,16 +112,17 @@ const RolesPage: React.FC = () => {
         </form>
       )}
 
-      <Card className="overflow-hidden">
+      <Card>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>{t('roles.col.role')}</TableHead>
-              <TableHead>{t('roles.col.permissions')}</TableHead>
-              <TableHead>{t('roles.col.type')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('roles.col.permissions')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('roles.col.type')}</TableHead>
               {canWrite && (
                 <TableHead className="text-right">{t('roles.col.actions')}</TableHead>
               )}
+              <TableHead className="sm:hidden w-8" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -127,48 +134,67 @@ const RolesPage: React.FC = () => {
               </TableRow>
             )}
             {data?.items.map((role) => (
-              <TableRow key={role.id} className="hover:bg-gray-50">
-                <TableCell>
-                  <div className="text-sm font-medium text-gray-900">{role.name}</div>
-                  <div className="text-xs text-gray-400 font-mono">{role.key}</div>
-                  {role.description && (
-                    <div className="text-xs text-gray-500 mt-0.5">{role.description}</div>
-                  )}
-                </TableCell>
-                <TableCell>
-                  <span className="text-sm text-gray-600">
-                    {t('roles.permissions_count', { count: role.permissions.length })}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={role.is_system_role ? 'warning' : 'default'}>
-                    {role.is_system_role ? t('roles.type.system') : t('roles.type.custom')}
-                  </Badge>
-                </TableCell>
-                {canWrite && (
-                  <TableCell className="text-right space-x-3">
-                    <Button variant="link" size="sm" asChild>
-                      <Link to={`/roles/${role.id}`}>
-                        {t('common.edit')}
-                      </Link>
-                    </Button>
-                    {!role.is_system_role && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-500 hover:text-red-700"
-                        onClick={() => {
-                          if (confirm(t('roles.delete_confirm', { name: role.name }))) {
-                            deleteMutation.mutate(role.id);
-                          }
-                        }}
-                      >
-                        {t('common.delete')}
-                      </Button>
+              <React.Fragment key={role.id}>
+                <TableRow className="hover:bg-gray-50">
+                  <TableCell>
+                    <div className="text-sm font-medium text-gray-900">{role.name}</div>
+                    <div className="text-xs text-gray-400 font-mono">{role.key}</div>
+                    {role.description && (
+                      <div className="text-xs text-gray-500 mt-0.5">{role.description}</div>
                     )}
                   </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <span className="text-sm text-gray-600">
+                      {t('roles.permissions_count', { count: role.permissions.length })}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <Badge variant={role.is_system_role ? 'warning' : 'default'}>
+                      {role.is_system_role ? t('roles.type.system') : t('roles.type.custom')}
+                    </Badge>
+                  </TableCell>
+                  {canWrite && (
+                    <TableCell className="text-right space-x-3 whitespace-nowrap">
+                      <Link to={`/roles/${role.id}`} className={buttonVariants({ variant: "link", size: "sm" })}>
+                        {t('common.edit')}
+                      </Link>
+                      {!role.is_system_role && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-500 hover:text-red-700"
+                          onClick={() => {
+                            if (confirm(t('roles.delete_confirm', { name: role.name }))) {
+                              deleteMutation.mutate(role.id);
+                            }
+                          }}
+                        >
+                          {t('common.delete')}
+                        </Button>
+                      )}
+                    </TableCell>
+                  )}
+                  <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(role.id)}>
+                    <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(role.id) && 'rotate-180')} />
+                  </TableCell>
+                </TableRow>
+                {expanded.has(role.id) && (
+                  <TableRow className="sm:hidden">
+                    <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                        <dt className="text-gray-400 leading-6">{t('roles.col.permissions')}</dt>
+                        <dd className="text-gray-600 leading-6">{t('roles.permissions_count', { count: role.permissions.length })}</dd>
+                        <dt className="text-gray-400 leading-6">{t('roles.col.type')}</dt>
+                        <dd className="leading-6">
+                          <Badge variant={role.is_system_role ? 'warning' : 'default'}>
+                            {role.is_system_role ? t('roles.type.system') : t('roles.type.custom')}
+                          </Badge>
+                        </dd>
+                      </dl>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </TableRow>
+              </React.Fragment>
             ))}
           </TableBody>
         </Table>

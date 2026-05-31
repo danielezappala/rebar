@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getDefinitions, createDefinition, deleteDefinition } from './api';
@@ -9,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableHeader,
@@ -29,6 +31,10 @@ const DefinitionsPage: React.FC = () => {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) => setExpanded(prev => {
+    const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
+  });
   const [form, setForm] = useState<{ key: string; name: string; description: string; initial_state: string; states_json: string }>({
     key: '', name: '', description: '', initial_state: 'draft', states_json: DEFAULT_STATES,
   });
@@ -141,43 +147,69 @@ const DefinitionsPage: React.FC = () => {
       {isError && <p className="text-sm text-red-600">{t('workflows.error.load')}</p>}
 
       {data && (
-        <Card className="overflow-hidden">
+        <Card>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('workflows.def.col.name')}</TableHead>
-                <TableHead>{t('workflows.def.col.key')}</TableHead>
-                <TableHead>{t('workflows.def.col.states')}</TableHead>
-                <TableHead>{t('workflows.def.col.transitions')}</TableHead>
-                <TableHead>{t('workflows.def.col.status')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('workflows.def.col.key')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('workflows.def.col.states')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('workflows.def.col.transitions')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('workflows.def.col.status')}</TableHead>
                 <TableHead />
+                <TableHead className="sm:hidden w-8" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.items.map(def => (
-                <TableRow key={def.id} className="hover:bg-gray-50">
-                  <TableCell className="font-medium text-gray-900">
-                    <Link to={`/workflows/definitions/${def.id}`} className="hover:text-blue-600">{def.name}</Link>
-                  </TableCell>
-                  <TableCell className="font-mono text-gray-600 text-xs">{def.key}</TableCell>
-                  <TableCell className="text-gray-600">{def.states.length}</TableCell>
-                  <TableCell className="text-gray-600">{def.transitions.length}</TableCell>
-                  <TableCell>
-                    <Badge variant={def.is_active ? 'success' : 'default'}>
-                      {def.is_active ? t('workflows.def.active') : t('workflows.def.inactive')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-500 hover:text-red-700"
-                      onClick={() => { if (window.confirm(t('workflows.def.delete_confirm', { name: def.name }))) deleteMutation.mutate(def.id); }}
-                    >
-                      {t('common.delete')}
-                    </Button>
-                  </TableCell>
-                </TableRow>
+                <React.Fragment key={def.id}>
+                  <TableRow className="hover:bg-gray-50">
+                    <TableCell className="font-medium text-gray-900">
+                      <Link to={`/workflows/definitions/${def.id}`} className="hover:text-blue-600">{def.name}</Link>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell font-mono text-gray-600 text-xs">{def.key}</TableCell>
+                    <TableCell className="hidden md:table-cell text-gray-600">{def.states.length}</TableCell>
+                    <TableCell className="hidden md:table-cell text-gray-600">{def.transitions.length}</TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <Badge variant={def.is_active ? 'success' : 'default'}>
+                        {def.is_active ? t('workflows.def.active') : t('workflows.def.inactive')}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:text-red-700"
+                        onClick={() => { if (window.confirm(t('workflows.def.delete_confirm', { name: def.name }))) deleteMutation.mutate(def.id); }}
+                      >
+                        {t('common.delete')}
+                      </Button>
+                    </TableCell>
+                    <TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(def.id)}>
+                      <ChevronDown size={14} className={cn('transition-transform duration-150 text-gray-400', expanded.has(def.id) && 'rotate-180')} />
+                    </TableCell>
+                  </TableRow>
+                  {expanded.has(def.id) && (
+                    <TableRow className="sm:hidden">
+                      <TableCell colSpan={99} className="pb-3 px-4 pt-0 bg-gray-50/60">
+                        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                          <dt className="text-gray-400 leading-6">{t('workflows.def.col.key')}</dt>
+                          <dd className="text-gray-700 leading-6 font-mono text-xs">{def.key}</dd>
+                          <dt className="text-gray-400 leading-6">{t('workflows.def.col.status')}</dt>
+                          <dd className="leading-6">
+                            <Badge variant={def.is_active ? 'success' : 'default'}>
+                              {def.is_active ? t('workflows.def.active') : t('workflows.def.inactive')}
+                            </Badge>
+                          </dd>
+                          <dt className="text-gray-400 leading-6">{t('workflows.def.col.states')}</dt>
+                          <dd className="text-gray-700 leading-6">{def.states.length}</dd>
+                          <dt className="text-gray-400 leading-6">{t('workflows.def.col.transitions')}</dt>
+                          <dd className="text-gray-700 leading-6">{def.transitions.length}</dd>
+                        </dl>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))}
             </TableBody>
           </Table>

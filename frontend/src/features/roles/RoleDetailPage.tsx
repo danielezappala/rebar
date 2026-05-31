@@ -121,7 +121,7 @@ const RoleDetailPage: React.FC = () => {
             <div className="flex gap-2 pt-4 border-t border-gray-100">
               <Select
                 value={selectedPermission}
-                onValueChange={setSelectedPermission}
+                onValueChange={(val) => setSelectedPermission(val ?? '')}
               >
                 <SelectTrigger className="flex-1 font-mono">
                   <SelectValue placeholder={t('roles.select_permission')} />

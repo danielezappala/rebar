@@ -25,8 +25,15 @@ const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.title')}</h1>
-      <p className="mt-2 text-gray-500">{t('dashboard.welcome')}</p>
+      <h1
+        className="text-[23px] font-extrabold tracking-tight leading-tight"
+        style={{ color: 'var(--text)' }}
+      >
+        {t('dashboard.title')}
+      </h1>
+      <p className="mt-1.5 text-[13.5px]" style={{ color: 'var(--text-subtlest)' }}>
+        {t('dashboard.welcome')}
+      </p>
     </div>
   );
 };

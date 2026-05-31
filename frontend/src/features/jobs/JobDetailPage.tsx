@@ -117,7 +117,7 @@ const JobDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {job.status === 'success' && job.result && (
+          {job.status === 'success' && job.result != null && (
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-gray-700">{t('jobs.detail.result')}</span>

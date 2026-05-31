@@ -111,7 +111,7 @@ const DefinitionDetailPage: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <Label className="text-xs font-medium text-gray-700 mb-1">{t('workflows.transition.form.from')}</Label>
-                  <Select value={fromState} onValueChange={(val) => { setFromState(val); setForm(f => ({ ...f, from_state: val === '_none' ? '' : val })); }}>
+                  <Select value={fromState} onValueChange={(val) => { setFromState(val ?? '_none'); setForm(f => ({ ...f, from_state: val === '_none' || !val ? '' : val })); }}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -123,7 +123,7 @@ const DefinitionDetailPage: React.FC = () => {
                 </div>
                 <div>
                   <Label className="text-xs font-medium text-gray-700 mb-1">{t('workflows.transition.form.to')}</Label>
-                  <Select value={toState} onValueChange={(val) => { setToState(val); setForm(f => ({ ...f, to_state: val === '_none' ? '' : val })); }}>
+                  <Select value={toState} onValueChange={(val) => { setToState(val ?? '_none'); setForm(f => ({ ...f, to_state: val === '_none' || !val ? '' : val })); }}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
