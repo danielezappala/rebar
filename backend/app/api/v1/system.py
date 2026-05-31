@@ -46,16 +46,24 @@ def _get_celery_workers() -> list[CeleryWorkerInfo]:
 @router.get("/info", response_model=SystemInfoResponse)
 async def system_info(_: User = Depends(require_permission("system.read"))):
     db_status = "ok"
+    db_version = "?"
+    db_name = "?"
     try:
         async with engine.connect() as conn:
-            await conn.execute(text("SELECT 1"))
+            row = (await conn.execute(
+                text("SELECT current_setting('server_version'), current_database()")
+            )).fetchone()
+            if row:
+                db_version, db_name = row[0], row[1]
     except Exception:
         db_status = "error"
 
     redis_status = "ok"
+    redis_version = "?"
     try:
         r = AsyncRedis(host=settings.REDIS_HOST, port=settings.REDIS_PORT, db=0)
-        await r.ping()
+        info = await r.info("server")
+        redis_version = info.get("redis_version", "?")
         await r.aclose()
     except Exception:
         redis_status = "error"
@@ -71,7 +79,10 @@ async def system_info(_: User = Depends(require_permission("system.read"))):
         python_version=sys.version.split()[0],
         environment=settings.ENVIRONMENT,
         db_status=db_status,
+        db_version=db_version,
+        db_name=db_name,
         redis_status=redis_status,
+        redis_version=redis_version,
         workers=workers,
         workers_count=len(workers),
         uptime_seconds=uptime_s,

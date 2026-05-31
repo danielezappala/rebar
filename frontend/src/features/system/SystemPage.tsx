@@ -95,19 +95,29 @@ const SystemPage: React.FC = () => {
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">{t('system.field.db')}</span>
-                  <StatusBadge
-                    status={data.db_status as 'ok' | 'error'}
-                    labelOk={t('system.status.ok')}
-                    labelError={t('system.status.error')}
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-gray-600 text-xs">
+                      PostgreSQL {data.db_version} · {data.db_name}
+                    </span>
+                    <StatusBadge
+                      status={data.db_status}
+                      labelOk={t('system.status.ok')}
+                      labelError={t('system.status.error')}
+                    />
+                  </div>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">{t('system.field.redis')}</span>
-                  <StatusBadge
-                    status={data.redis_status as 'ok' | 'error'}
-                    labelOk={t('system.status.ok')}
-                    labelError={t('system.status.error')}
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-gray-600 text-xs">
+                      Redis {data.redis_version}
+                    </span>
+                    <StatusBadge
+                      status={data.redis_status}
+                      labelOk={t('system.status.ok')}
+                      labelError={t('system.status.error')}
+                    />
+                  </div>
                 </div>
               </div>
             </CardContent>

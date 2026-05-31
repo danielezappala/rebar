@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { readFileSync } from 'fs'
 
-const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url).pathname)).version as string
+const appVersion = (JSON.parse(readFileSync('./package.json', 'utf-8')) as { version: string }).version
 
 export default defineConfig({
   define: {

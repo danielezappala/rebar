@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getNotificationsStatus, sendTestEmail } from './api';
@@ -9,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const NotificationsPage: React.FC = () => {
   const [emailTo, setEmailTo] = useState('');
-  const [lastResult, setLastResult] = useState<string | null>(null);
   const { t } = useTranslation();
 
   const { data: status, isLoading } = useQuery({
@@ -20,12 +20,10 @@ const NotificationsPage: React.FC = () => {
   const testMutation = useMutation({
     mutationFn: () => sendTestEmail(emailTo),
     onSuccess: (res) => {
-      setLastResult(t('notifications.test_sent', { to: res.to }));
+      toast.success(t('notifications.test_sent', { to: res.to }));
       setEmailTo('');
     },
-    onError: () => {
-      setLastResult(t('notifications.test_error'));
-    },
+    onError: () => toast.error(t('notifications.test_error')),
   });
 
   return (
@@ -95,12 +93,6 @@ const NotificationsPage: React.FC = () => {
             </Button>
           </div>
 
-          {lastResult && (
-            <p className="mt-3 text-sm text-green-600">{lastResult}</p>
-          )}
-          {testMutation.isError && !lastResult && (
-            <p className="mt-3 text-sm text-red-600">{t('notifications.test_error')}</p>
-          )}
         </CardContent>
       </Card>
     </div>

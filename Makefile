@@ -47,3 +47,11 @@ logs:
 
 clean:
 	@bash scripts/clean.sh
+
+bump:
+	@test -n "$(version)" || (echo "Uso: make bump version=X.Y.Z" && exit 1)
+	@echo "$(version)" > VERSION
+	@sed -i '' 's/^version = .*/version = "$(version)"/' backend/pyproject.toml
+	@sed -i '' 's/APP_VERSION: str = .*/APP_VERSION: str = "$(version)"/' backend/app/core/config.py
+	@cd frontend && npm version $(version) --no-git-tag-version --allow-same-version > /dev/null
+	@echo "✓ Versione aggiornata a $(version) (VERSION, pyproject.toml, config.py, package.json)"

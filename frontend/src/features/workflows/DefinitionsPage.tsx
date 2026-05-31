@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getDefinitions, createDefinition, deleteDefinition } from './api';
@@ -51,12 +52,18 @@ const DefinitionsPage: React.FC = () => {
       qc.invalidateQueries({ queryKey: ['workflow-definitions'] });
       setShowForm(false);
       setForm({ key: '', name: '', description: '', initial_state: 'draft', states_json: DEFAULT_STATES });
+      toast.success(t('common.toast.created'));
     },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteDefinition(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['workflow-definitions'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['workflow-definitions'] });
+      toast.success(t('common.toast.deleted'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const handleSubmit = (e: React.FormEvent) => {

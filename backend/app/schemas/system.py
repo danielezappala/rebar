@@ -12,7 +12,10 @@ class SystemInfoResponse(BaseModel):
     python_version: str
     environment: str
     db_status: str
+    db_version: str
+    db_name: str
     redis_status: str
+    redis_version: str
     workers: list[CeleryWorkerInfo]
     workers_count: int
     uptime_seconds: int

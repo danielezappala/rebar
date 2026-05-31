@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -42,12 +43,18 @@ const UserDetailPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user', userId] });
       setSelectedRole('');
+      toast.success(t('common.toast.assigned'));
     },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const revokeMutation = useMutation({
     mutationFn: (roleKey: string) => revokeRole(userId, roleKey),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['user', userId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user', userId] });
+      toast.success(t('common.toast.removed'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;

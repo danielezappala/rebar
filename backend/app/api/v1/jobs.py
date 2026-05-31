@@ -1,5 +1,9 @@
-from typing import Optional
+import asyncio
+import json
+from typing import Optional, AsyncGenerator
+
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import get_db
@@ -73,6 +77,52 @@ async def get_job(
     service = JobService(db)
     job = await service.get_job(job_id)
     return _serialize(job)
+
+
+@router.get("/{job_id}/stream")
+async def stream_job_status(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_permission("jobs.read")),
+):
+    """SSE endpoint — emette lo stato del job ogni 2 secondi finché non è terminale."""
+    from app.db.base import engine
+    from sqlalchemy.pool import NullPool
+    from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+    from app.core.config import settings
+
+    TERMINAL = {"success", "failed", "cancelled"}
+
+    async def event_generator() -> AsyncGenerator[str, None]:
+        poll_engine = create_async_engine(settings.database_url, poolclass=NullPool)
+        SessionLocal = async_sessionmaker(poll_engine, expire_on_commit=False)
+        try:
+            while True:
+                async with SessionLocal() as session:
+                    service = JobService(session)
+                    try:
+                        job = await service.get_job(job_id)
+                    except Exception:
+                        yield f"data: {json.dumps({'error': 'not_found'})}\n\n"
+                        break
+                    payload = {
+                        "id": job.id,
+                        "status": job.status,
+                        "started_at": job.started_at.isoformat() if job.started_at else None,
+                        "completed_at": job.completed_at.isoformat() if job.completed_at else None,
+                    }
+                    yield f"data: {json.dumps(payload)}\n\n"
+                    if job.status in TERMINAL:
+                        break
+                await asyncio.sleep(2)
+        finally:
+            await poll_engine.dispose()
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.delete("/{job_id}/cancel", response_model=JobResponse)

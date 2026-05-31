@@ -8,7 +8,7 @@ dependencies = [
     "fastapi>=0.111.0",
     "uvicorn[standard]>=0.29.0",
     "sqlalchemy>=2.0.30",
-    "pydantic>=2.7.1",
+    "pydantic[email]>=2.7.1",
     "pydantic-settings>=2.2.1",
     "alembic>=1.13.1",
     "asyncpg>=0.29.0",
@@ -17,6 +17,8 @@ dependencies = [
     "google-auth>=2.29.0",
     "requests>=2.31.0",
     "itsdangerous>=2.2.0",
+    "slowapi>=0.1.9",
+    "sentry-sdk[fastapi]>=2.0.0",
 ]
 
 [project.optional-dependencies]

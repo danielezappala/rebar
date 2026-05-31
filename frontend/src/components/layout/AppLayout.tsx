@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Search, Plus, Bell, Settings, AlertTriangle, Menu } from 'lucide-react';
+import { ChevronRight, Search, Plus, Bell, Settings, AlertTriangle, Menu, Sun, Moon } from 'lucide-react';
 import Sidebar from './Sidebar';
+import { useDarkMode } from '../../hooks/useDarkMode';
 
 /* ── Error boundary ──────────────────────────────────────────────────────── */
 class ErrorBoundary extends React.Component<
@@ -49,6 +50,7 @@ class ErrorBoundary extends React.Component<
 const Topbar: React.FC<{ onToggleMobile: () => void }> = ({ onToggleMobile }) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const { dark, toggle: toggleDark } = useDarkMode();
 
   const segments = pathname.split('/').filter(Boolean);
   const crumbs: { label: string; path: string }[] = segments.length === 0
@@ -129,6 +131,17 @@ const Topbar: React.FC<{ onToggleMobile: () => void }> = ({ onToggleMobile }) =>
           className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
           style={{ background: '#E5493A', border: '2px solid var(--surface)' }}
         />
+      </button>
+
+      <button
+        className="w-8 h-8 rounded-md grid place-items-center transition-colors"
+        style={{ color: 'var(--text-subtle)' }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'var(--surface-hover)'; e.currentTarget.style.color = 'var(--text)'; }}
+        onMouseLeave={e => { e.currentTarget.style.background = ''; e.currentTarget.style.color = 'var(--text-subtle)'; }}
+        onClick={toggleDark}
+        title={dark ? t('topbar.light_mode', 'Tema chiaro') : t('topbar.dark_mode', 'Tema scuro')}
+      >
+        {dark ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
       <button

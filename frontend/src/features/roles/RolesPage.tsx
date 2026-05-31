@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getRoles, createRole, deleteRole } from './api';
@@ -42,12 +43,18 @@ const RolesPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['roles'] });
       setShowForm(false);
       setNewRole({ key: '', name: '', description: '' });
+      toast.success(t('common.toast.created'));
     },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteRole,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roles'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['roles'] });
+      toast.success(t('common.toast.deleted'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;

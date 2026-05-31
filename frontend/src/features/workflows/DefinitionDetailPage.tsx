@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -48,12 +49,18 @@ const DefinitionDetailPage: React.FC = () => {
       setForm({ from_state: '', to_state: '', name: '', required_permission: '', sort_order: 0 });
       setFromState('_none');
       setToState('_none');
+      toast.success(t('common.toast.created'));
     },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (tid: number) => deleteTransition(defId, tid),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['workflow-definition', defId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['workflow-definition', defId] });
+      toast.success(t('common.toast.deleted'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   if (isLoading) return <p className="text-sm text-gray-500">{t('common.loading')}</p>;

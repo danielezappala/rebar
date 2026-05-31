@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getUsers, deactivateUser } from './api';
@@ -43,7 +44,11 @@ const UsersPage: React.FC = () => {
 
   const deactivateMutation = useMutation({
     mutationFn: deactivateUser,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast.success(t('common.toast.saved'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
   });
 
   const exportMutation = useMutation({

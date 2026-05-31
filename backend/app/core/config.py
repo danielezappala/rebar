@@ -35,9 +35,14 @@ class Settings(BaseSettings):
     INITIAL_SUPERUSER_EMAIL: str | None = None
     INITIAL_SUPERUSER_NAME: str = "Administrator"
 
+    # Sentry
+    SENTRY_DSN: str | None = None
+    SENTRY_TRACES_SAMPLE_RATE: float = 0.1
+
     # App metadata
     APP_VERSION: str = "0.1.0"
     ENVIRONMENT: str = "development"
+    FRONTEND_URL: str = "http://localhost:5173"
 
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:5173"]
