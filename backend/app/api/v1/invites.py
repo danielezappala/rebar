@@ -4,14 +4,14 @@
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response
 from itsdangerous import SignatureExpired, BadSignature
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_permission
-from app.auth.password import create_reset_token, verify_reset_token, hash_password
+from app.auth.password import hash_password
 from app.auth.session import session_manager
 from app.core.config import settings
 from app.db.base import get_db

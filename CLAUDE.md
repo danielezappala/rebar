@@ -186,6 +186,51 @@ Use the global toast system for user-facing errors. Don't use `alert()` or `cons
 
 ---
 
+## Gestione documenti — attachment
+
+Lo scaffolding fornisce un sistema di allegati generico collegabile a qualsiasi entità.
+
+### Avviare lo storage in locale
+```bash
+make up-storage   # avvia MinIO su localhost:9000 (UI: localhost:9001)
+```
+
+### Usare AttachmentZone nel frontend
+```tsx
+import { AttachmentZone } from '@/components/AttachmentZone';
+
+<AttachmentZone entityType="invoice" entityId={invoice.id} readOnly={false} />
+```
+
+### Caricare un allegato con categoria
+```bash
+curl -X POST /api/v1/attachments/invoice/42?category=contract \
+  -F "file=@contratto.pdf"
+```
+
+### Filtrare allegati per categoria
+```bash
+GET /api/v1/attachments/invoice/42?category=contract
+```
+
+### Whitelist tipi file (opzionale)
+Nel `.env`:
+```
+ATTACHMENT_ALLOWED_TYPES=application/pdf,image/jpeg,image/png
+```
+Vuoto = tutti i tipi consentiti.
+
+### Permessi attachment
+| Permesso | Cosa consente |
+|---|---|
+| `attachments.read` | Lista e download allegati |
+| `attachments.upload` | Upload nuovi allegati |
+| `attachments.delete` | Eliminare allegati (propri; superuser eliminano tutti) |
+
+### Versioning (pattern consigliato)
+Il modello non gestisce versioni nativamente. Per implementarlo nel progetto derivato:
+usa `category` per distinguere le versioni (`v1`, `v2`) oppure aggiungi una colonna `version` al modello `Attachment`.
+
 ## Workflow engine — guard hooks
 
 Le transizioni workflow supportano **guard hook** applicativi: condizioni business che devono essere soddisfatte prima che una transizione possa avvenire.

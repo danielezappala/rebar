@@ -2,7 +2,7 @@ import base64
 import hashlib
 import secrets
 
-from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
+from itsdangerous import URLSafeTimedSerializer
 
 from app.core.config import settings
 

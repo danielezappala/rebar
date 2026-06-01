@@ -43,34 +43,44 @@ export const CommandPalette: React.FC<Props> = ({ open, onClose }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const permissions = {
-    'users.read':         usePermission('users.read'),
-    'roles.read':         usePermission('roles.read'),
-    'jobs.read':          usePermission('jobs.read'),
-    'audit.read':         usePermission('audit.read'),
-    'notifications.send': usePermission('notifications.send'),
-    'system.read':        usePermission('system.read'),
-    'workflows.admin':    usePermission('workflows.admin'),
-    'workflows.read':     usePermission('workflows.read'),
-  };
+  const canReadUsers         = usePermission('users.read');
+  const canReadRoles         = usePermission('roles.read');
+  const canReadJobs          = usePermission('jobs.read');
+  const canReadAudit         = usePermission('audit.read');
+  const canSendNotifications = usePermission('notifications.send');
+  const canReadSystem        = usePermission('system.read');
+  const canAdminWorkflows    = usePermission('workflows.admin');
+  const canReadWorkflows     = usePermission('workflows.read');
 
   const filtered = useMemo(() => {
+    const permissions: Record<string, boolean> = {
+      'users.read':         canReadUsers,
+      'roles.read':         canReadRoles,
+      'jobs.read':          canReadJobs,
+      'audit.read':         canReadAudit,
+      'notifications.send': canSendNotifications,
+      'system.read':        canReadSystem,
+      'workflows.admin':    canAdminWorkflows,
+      'workflows.read':     canReadWorkflows,
+    };
     const q = query.toLowerCase();
     return ALL_COMMANDS.filter(cmd => {
-      if (cmd.permission && !permissions[cmd.permission as keyof typeof permissions]) return false;
+      if (cmd.permission && !permissions[cmd.permission]) return false;
       const label = t(cmd.label).toLowerCase();
       return !q || label.includes(q) || cmd.id.includes(q) || (cmd.keywords ?? '').includes(q);
     });
-  }, [query, t, permissions]);
+  }, [query, t, canReadUsers, canReadRoles, canReadJobs, canReadAudit, canSendNotifications, canReadSystem, canAdminWorkflows, canReadWorkflows]);
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuery('');
       setSelected(0);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [open]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setSelected(0); }, [filtered.length]);
 
   useEffect(() => {

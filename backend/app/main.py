@@ -1,10 +1,11 @@
 import sentry_sdk
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from app.api.v1 import health
+from app.api.v1.router import router as api_v1_router
 from app.core import startup as _startup  # noqa: F401 — records process_start_time at import
 from app.core.config import settings
 from app.core.limiter import limiter
@@ -20,8 +21,6 @@ if settings.SENTRY_DSN:
         traces_sample_rate=settings.SENTRY_TRACES_SAMPLE_RATE,
         send_default_pii=False,
     )
-from app.api.v1.router import router as api_v1_router
-from app.api.v1 import health
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

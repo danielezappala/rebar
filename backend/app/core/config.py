@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     STORAGE_BUCKET: str = "scaffolding"
     STORAGE_REGION: str = "us-east-1"
     STORAGE_PUBLIC_URL: str | None = None            # public base URL if bucket is public
+    # Comma-separated list of allowed MIME types for uploads. Empty = allow all.
+    # Example: "application/pdf,image/jpeg,image/png"
+    ATTACHMENT_ALLOWED_TYPES: str = ""
 
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:5173"]

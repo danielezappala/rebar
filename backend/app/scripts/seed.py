@@ -23,6 +23,9 @@ PERMISSIONS = [
     ("workflows.read", "Visualizzare workflow e istanze"),
     ("workflows.write", "Creare e avanzare istanze workflow"),
     ("workflows.admin", "Gestire definizioni workflow"),
+    ("attachments.read", "Visualizzare e scaricare allegati"),
+    ("attachments.upload", "Caricare nuovi allegati"),
+    ("attachments.delete", "Eliminare allegati"),
 ]
 
 ROLES = [
@@ -44,6 +47,8 @@ ROLES = [
             "jobs.read",
             "audit.read",
             "system.read",
+            "attachments.read", "attachments.upload", "attachments.delete",
+            "workflows.read", "workflows.write",
         ],
     },
     {
@@ -57,6 +62,8 @@ ROLES = [
             "jobs.read",
             "audit.read",
             "system.read",
+            "attachments.read",
+            "workflows.read",
         ],
     },
 ]

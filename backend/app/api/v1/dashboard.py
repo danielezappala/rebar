@@ -42,7 +42,7 @@ async def get_dashboard(
     users_total, users_active = (await db.execute(
         select(
             func.count(User.id),
-            func.sum(case((User.is_active == True, 1), else_=0)),
+            func.sum(case((User.is_active, 1), else_=0)),
         )
     )).one()
 

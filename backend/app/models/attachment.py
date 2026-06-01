@@ -11,6 +11,7 @@ class Attachment(Base):
     id = Column(Integer, primary_key=True, index=True)
     entity_type = Column(String, nullable=False, index=True)
     entity_id = Column(Integer, nullable=False, index=True)
+    category = Column(String, nullable=True, index=True)   # es. "contract", "photo", "report"
     storage_key = Column(String, nullable=False)
     filename = Column(String, nullable=False)
     content_type = Column(String, nullable=False)

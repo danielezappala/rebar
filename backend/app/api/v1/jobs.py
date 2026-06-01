@@ -7,7 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import get_db
-from app.auth.dependencies import get_current_user, require_permission
+from app.auth.dependencies import require_permission
 from app.models.user import User
 from app.models.job import Job
 from app.services.job import JobService
@@ -86,7 +86,6 @@ async def stream_job_status(
     _: User = Depends(require_permission("jobs.read")),
 ):
     """SSE endpoint — emette lo stato del job ogni 2 secondi finché non è terminale."""
-    from app.db.base import engine
     from sqlalchemy.pool import NullPool
     from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
     from app.core.config import settings

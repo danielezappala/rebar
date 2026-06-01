@@ -19,7 +19,9 @@
       "Bash(gh api *)",
       "Edit(/.claude/skills/acquire-codebase-knowledge/**)",
       "Bash(find /Users/daniele -maxdepth 5 -name \"*.md\" -path \"*/acquire-codebase*\" 2>/dev/null | head -20)",
-      "Read(//Users/daniele/**)"
+      "Read(//Users/daniele/**)",
+      "Bash(xargs sed -i '' 's/next\\\\.has\\(id\\) ? next\\\\.delete\\(id\\) : next\\\\.add\\(id\\)/if \\(next.has\\(id\\)\\) { next.delete\\(id\\); } else { next.add\\(id\\); }/g')",
+      "Bash(xargs sed -i '' 's/} else { next\\\\.add\\(id\\); };/} else { next.add\\(id\\); }/g')"
     ]
   }
 }

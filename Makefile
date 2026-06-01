@@ -1,4 +1,4 @@
-.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs finalize
+.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs finalize up-storage
 
 start:
 	@bash scripts/start.sh
@@ -50,6 +50,10 @@ clean:
 
 finalize:
 	@python3 scripts/finalize.py
+
+up-storage:
+	docker compose --profile storage up -d minio
+	@echo "MinIO UI: http://localhost:9001 (minioadmin / minioadmin)"
 
 sync-agent-docs:
 	@cp CLAUDE.md AGENTS.md && cp CLAUDE.md GEMINI.md

@@ -43,7 +43,7 @@ async def change_password(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    from fastapi import HTTPException, status
+    from fastapi import HTTPException
     from app.auth.password import verify_password, hash_password
 
     if len(data.new_password) < 8:

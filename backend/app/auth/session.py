@@ -1,6 +1,6 @@
 import secrets
 from datetime import timedelta
-from typing import Any, Optional
+from typing import Optional
 import json
 
 from redis import Redis

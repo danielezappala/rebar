@@ -23,6 +23,7 @@ const ProfilePage: React.FC = () => {
   const [showPwdForm, setShowPwdForm] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(user?.full_name ?? '');
     setAvatarUrl(user?.avatar_url ?? '');
   }, [user?.full_name, user?.avatar_url]);
