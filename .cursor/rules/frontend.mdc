@@ -1,0 +1,49 @@
+---
+description: Frontend rules for React + Vite + TanStack Query
+globs: ["frontend/src/**/*.{ts,tsx}"]
+alwaysApply: false
+---
+
+# Frontend — Architecture Rules
+
+## Feature structure
+Each domain lives in `frontend/src/features/<domain>/`:
+- `api.ts` — all TanStack Query hooks (`useQuery`, `useMutation`)
+- `types.ts` — TypeScript interfaces mirroring backend Pydantic schemas
+- `<Domain>Page.tsx` — main page component
+- `<Domain>Form.tsx` — form component (if needed)
+
+## API calls
+- Always use TanStack Query hooks from the feature's `api.ts`
+- Never use `fetch()` directly — use `axios` inside query functions
+- API base path: `/api/v1/<domain>`
+
+## i18n
+- All user-facing strings must use `t()` from `useTranslation()`
+- Keys format: `domain.key` (e.g. `users.title`, `nav.roles`)
+- Add keys to both `frontend/src/locales/it/translation.json` and `en/translation.json`
+- Never call `t()` at module level — only inside React components or hooks
+
+## Routing
+- Add new pages to `frontend/src/App.tsx`
+- Add nav items to `frontend/src/components/Sidebar.tsx`
+
+## Styling
+- Use Tailwind CSS classes
+- Use shadcn/ui components from `frontend/src/components/ui/`
+- No inline styles
+- No `style={{}}` props unless strictly necessary
+
+## Error handling
+- Use the toast system for user-facing errors and success messages
+- Never use `alert()` or `console.error()` alone
+
+## TypeScript
+- No `any` type without a comment explaining why
+- Mirror backend schemas in `types.ts` — keep them in sync when backend changes
+
+## Tests
+- Live in `frontend/src/test/`
+- `react-i18next` is mocked globally in `setup.ts`
+- Mock API modules per test file
+- Run: `npm test`

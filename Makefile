@@ -1,4 +1,4 @@
-.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging
+.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs
 
 start:
 	@bash scripts/start.sh
@@ -47,6 +47,10 @@ logs:
 
 clean:
 	@bash scripts/clean.sh
+
+sync-agent-docs:
+	@cp CLAUDE.md AGENTS.md && cp CLAUDE.md GEMINI.md
+	@echo "✓ AGENTS.md e GEMINI.md sincronizzati con CLAUDE.md"
 
 deploy-setup:
 	@python3 scripts/deploy_setup.py

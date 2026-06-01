@@ -25,10 +25,31 @@ cd backend
 SQLALCHEMY_DATABASE_URI=postgresql+asyncpg://app:app@localhost/app_test pytest -v
 ```
 
+---
+
 ## Architecture patterns
 
 ### Repository + Service layer
-Every domain: `Repository` (pure SQLAlchemy in `backend/app/repositories/`) + `Service` (business logic, raises `HTTPException`, in `backend/app/services/`). Endpoints instantiate the service and call its methods. Never write raw queries in endpoint functions.
+Every domain has exactly two layers:
+- `Repository` — pure SQLAlchemy, no business logic, only `flush()` never `commit()`. Lives in `backend/app/repositories/`.
+- `Service` — business logic, raises `HTTPException`, calls repository methods. Lives in `backend/app/services/`.
+
+Endpoints instantiate the service, call its methods, call `audit_log`, then `await db.commit()`.
+**Never write raw queries in endpoint functions.**
+
+```python
+# ✅ correct
+@router.get("/{item_id}")
+async def get_item(item_id: int, db: AsyncSession = Depends(get_db), _=Depends(require_permission("items.read"))):
+    service = ItemService(db)
+    return await service.get_item(item_id)
+
+# ❌ wrong — raw query in endpoint
+@router.get("/{item_id}")
+async def get_item(item_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Item).where(Item.id == item_id))
+    return result.scalar_one_or_none()
+```
 
 ### NullPool in Celery tasks (critical)
 Celery workers run synchronously with their own asyncio event loops. They must **never** use the global `engine` or `SessionLocal` from `app.db.base`. Always create a task-local engine with `NullPool`:
@@ -47,64 +68,151 @@ See `backend/app/tasks/exports.py` and `backend/app/tasks/decorators.py`.
 ```python
 current_user: User = Depends(require_permission("domain.action"))
 ```
-Superusers bypass all checks. Non-superusers need the named permission in one of their roles. Defined in `backend/app/auth/dependencies.py`.
+Superusers bypass all checks. Non-superusers need the named permission in one of their roles.
+Defined in `backend/app/auth/dependencies.py`.
+
+**Every new endpoint must have a corresponding permission** added to `PERMISSIONS` in `backend/app/scripts/seed.py`.
 
 ### `audit_log` helper
 Non-raising. Call after the service call succeeds, before `await db.commit()`, passing the same `db` session:
 ```python
-await audit_log(db, current_user, "entity.action", "entity_type", entity_id=obj.id, entity_label=obj.name)
+await audit_log(
+    db, current_user,
+    "entity.action", "entity_type",
+    entity_id=obj.id, entity_label=obj.name,
+    changes={"before": before_dict, "after": after_dict},
+)
 await db.commit()
 ```
-See `backend/app/audit/logger.py`.
+See `backend/app/audit/logger.py`. Use it for every write operation (create, update, delete).
 
-### i18n (frontend)
-Translation keys live in `frontend/src/locales/it/translation.json` and `en/translation.json`. Format: `domain.key` (e.g. `users.title`, `nav.system`). `t()` must be called inside React components — never at module level.
+### Commit pattern
+```
+endpoint   → service.do_something() → repository.flush()
+endpoint   → audit_log(...)
+endpoint   → await db.commit()       ← only here
+```
+Repositories never commit. Services never commit. Only endpoints commit.
+
+---
 
 ## Conventions
 
-### Adding a new feature module
-1. Model in `backend/app/models/<domain>.py` → import in `backend/app/models/__init__.py`
+### Adding a new feature module — checklist
+
+1. **Model** in `backend/app/models/<domain>.py` → import in `backend/app/models/__init__.py`
 2. `make migration` → `make migrate`
-3. Pydantic schemas in `backend/app/schemas/<domain>.py`
-4. Repository in `backend/app/repositories/<domain>.py`
-5. Service in `backend/app/services/<domain>.py`
-6. Router in `backend/app/api/v1/<domain>.py` — protect with `require_permission`
-7. Register in `backend/app/api/v1/router.py`
-8. Add permissions to `PERMISSIONS` in `backend/app/scripts/seed.py` → `make seed`
-9. Frontend feature in `frontend/src/features/<domain>/` (api.ts, types.ts, Page.tsx)
-10. Route in `frontend/src/App.tsx` + nav item in `Sidebar.tsx` + i18n keys
+3. **Schemas** in `backend/app/schemas/<domain>.py`
+4. **Repository** in `backend/app/repositories/<domain>.py`
+5. **Service** in `backend/app/services/<domain>.py`
+6. **Router** in `backend/app/api/v1/<domain>.py` — protect every endpoint with `require_permission`
+7. Register router in `backend/app/api/v1/router.py`
+8. **Permissions** in `backend/app/scripts/seed.py` → `make seed`
+9. **Frontend feature** in `frontend/src/features/<domain>/`:
+   - `api.ts` — TanStack Query hooks + axios calls
+   - `types.ts` — TypeScript interfaces mirroring backend schemas
+   - `<Domain>Page.tsx` — main page component
+10. **Route** in `frontend/src/App.tsx`
+11. **Nav item** in `frontend/src/components/Sidebar.tsx`
+12. **i18n keys** in `frontend/src/locales/it/translation.json` and `en/translation.json`
+13. **Tests**: at minimum `test_list_<domain>_ok` and `test_list_<domain>_requires_auth`
 
 ### Permission key format
-`domain.action` — lowercase, dot-separated. Examples: `users.read`, `jobs.trigger`, `audit.read`.
+`domain.action` — lowercase, dot-separated.
+Examples: `users.read`, `users.write`, `users.delete`, `jobs.trigger`, `audit.read`.
 
 ### Migration rules
-Generated by Alembic autogenerate. Review before applying. Never hand-edit the version chain. Apply with `make migrate`.
+Generated by Alembic autogenerate. Always review the generated file before applying.
+Never hand-edit the version chain. Apply with `make migrate`.
 
 ### Seed is idempotent
-`make seed` is safe to run multiple times. It uses `on_conflict_do_nothing()` for permissions and role assignments.
+`make seed` is safe to run multiple times. Uses `on_conflict_do_nothing()` for permissions and role assignments.
+
+---
+
+## Frontend patterns
+
+### API calls — TanStack Query
+```typescript
+// api.ts
+export const useItems = () =>
+  useQuery({ queryKey: ['items'], queryFn: () => axios.get('/api/v1/items').then(r => r.data) });
+
+export const useCreateItem = () =>
+  useMutation({ mutationFn: (data: ItemCreate) => axios.post('/api/v1/items', data) });
+```
+
+### Component structure
+```
+features/<domain>/
+  api.ts          ← all useQuery/useMutation hooks
+  types.ts        ← TypeScript types
+  <Domain>Page.tsx ← page component (uses hooks from api.ts)
+  <Domain>Form.tsx ← form component if needed
+```
+
+### i18n
+Translation keys live in `frontend/src/locales/it/translation.json` and `en/translation.json`.
+Format: `domain.key` (e.g. `users.title`, `nav.system`).
+`t()` must be called **inside React components** — never at module level.
+
+```typescript
+// ✅ correct
+const { t } = useTranslation();
+return <h1>{t('users.title')}</h1>;
+
+// ❌ wrong — module level
+const label = t('users.title');
+```
+
+### Error handling
+Use the global toast system for user-facing errors. Don't use `alert()` or `console.error()` alone.
+
+---
 
 ## Test patterns
 
 ### Fixtures (`backend/tests/conftest.py`)
 - `anon_client` — unauthenticated httpx client; use for 401 tests
 - `db_session` — creates and drops the full schema per test (NullPool, no state leakage)
-- `superuser_client` — authenticated client with a real `User(is_superuser=True)` inserted in the test DB; uses `app.dependency_overrides` to inject test DB and user
+- `superuser_client` — authenticated client with a real `User(is_superuser=True)` inserted in the test DB
 
-### Adding a backend test
+### Minimum test set for each endpoint
 ```python
+async def test_list_items_requires_auth(anon_client):
+    r = await anon_client.get("/api/v1/items")
+    assert r.status_code == 401
+
 async def test_list_items_ok(superuser_client):
     r = await superuser_client.get("/api/v1/items")
     assert r.status_code == 200
     assert "items" in r.json()
+
+async def test_get_item_not_found(superuser_client):
+    r = await superuser_client.get("/api/v1/items/99999")
+    assert r.status_code == 404
 ```
 
 ### Frontend tests
-Live in `frontend/src/test/`. Mock `react-i18next` (done globally in `setup.ts`) and any API modules per test. Run: `npm test`.
+Live in `frontend/src/test/`. Mock `react-i18next` (done globally in `setup.ts`) and any API modules per test.
+
+---
 
 ## What NOT to do
-- No synchronous SQLAlchemy calls (`session.execute(...)` without `await`) inside `async def` endpoints
-- No global `engine`/`SessionLocal` in Celery tasks — always use task-local NullPool engine
-- No `await db.commit()` inside repositories — only `flush()`; commits belong to endpoints
+
+### Backend
+- No synchronous SQLAlchemy calls (`session.execute(...)` without `await`) inside `async def`
+- No global `engine`/`SessionLocal` in Celery tasks — always task-local NullPool engine
+- No `await db.commit()` inside repositories — only `flush()`
 - No new endpoint without a corresponding permission in `seed.py`
 - No hardcoded version strings — use `settings.APP_VERSION`
-- No `secure=True` on cookies without HTTPS in production (change in `backend/app/api/v1/auth.py`)
+- No raw SQL strings — use SQLAlchemy ORM or `text()` with bound parameters
+- No business logic in repositories — only queries
+- No HTTP calls or external I/O in repositories or services — use Celery tasks
+
+### Frontend
+- No direct `fetch()` — always use TanStack Query hooks from `api.ts`
+- No `t()` calls at module level — only inside components
+- No hardcoded Italian/English strings in JSX — always use `t()`
+- No inline styles — use Tailwind classes
+- No `any` TypeScript type without a comment explaining why

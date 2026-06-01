@@ -1,0 +1,35 @@
+---
+description: General project rules for Scaffolding Gestionale
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Scaffolding Gestionale — General Rules
+
+Full-stack monorepo: FastAPI backend + React/Vite frontend + PostgreSQL + Redis + Celery.
+
+## Stack
+- Backend: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, Celery, Pydantic v2
+- Frontend: React 18, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui, i18next
+- Infrastructure: Docker Compose, PostgreSQL 16, Redis 7
+
+## Key make commands
+```bash
+make up          # start stack
+make migrate     # run DB migrations
+make seed        # seed permissions + superuser
+make test        # run all tests
+make lint        # ruff + eslint
+```
+
+## Adding a new feature — mandatory checklist
+1. Model → migration → schema → repository → service → router → seed permissions
+2. Frontend: api.ts → types.ts → Page.tsx → route → nav item → i18n keys
+3. Tests: at minimum list (200) + auth (401) + not-found (404)
+
+## Never
+- Commit `.env`, `.env.production`, `.env.staging`
+- Add endpoints without permissions in `seed.py`
+- Write raw SQL in endpoint functions
+- Use `db.commit()` inside repositories or services
+- Use hardcoded strings in the frontend (always use `t()`)
