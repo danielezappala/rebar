@@ -1,0 +1,101 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    networks:
+      - traefik-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-fe.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-fe.entrypoints=websecure"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-fe.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.services.${APP_SLUG:-scaffolding}-fe.loadbalancer.server.port=80"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-fe.priority=1"
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env.production
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - traefik-net
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-api.entrypoints=websecure"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-api.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.services.${APP_SLUG:-scaffolding}-api.loadbalancer.server.port=8000"
+      - "traefik.http.routers.${APP_SLUG:-scaffolding}-api.priority=10"
+
+  worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env.production
+    command: celery -A app.core.celery worker -l info -Q default,emails,exports,imports,maintenance
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - internal
+
+  beat:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env.production
+    command: celery -A app.core.celery beat -l info
+    depends_on:
+      - redis
+    networks:
+      - internal
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  traefik-net:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik-public}
+  internal:
+    driver: bridge

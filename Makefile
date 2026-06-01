@@ -1,4 +1,4 @@
-.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build
+.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging
 
 start:
 	@bash scripts/start.sh
@@ -47,6 +47,15 @@ logs:
 
 clean:
 	@bash scripts/clean.sh
+
+deploy-setup:
+	@python3 scripts/deploy_setup.py
+
+deploy-prod:
+	docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+deploy-staging:
+	docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
 
 bump:
 	@test -n "$(version)" || (echo "Uso: make bump version=X.Y.Z" && exit 1)

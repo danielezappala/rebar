@@ -64,7 +64,7 @@ jobs:
           SESSION_SECRET_KEY: ci-test-secret-key
           ENVIRONMENT: test
           APP_VERSION: "0.1.0"
-        run: pytest -v
+        run: pytest -v --cov=app --cov-fail-under=65 --cov-report=term-missing
 
   frontend-test:
     runs-on: ubuntu-latest
