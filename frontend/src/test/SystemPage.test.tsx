@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 
 vi.mock('../features/system/api', () => ({
   getSystemInfo: vi.fn().mockResolvedValue({
-    app_name: 'Scaffolding Gestionale',
+    app_name: 'Rebar',
     app_version: '0.1.0',
     python_version: '3.12.0',
     environment: 'test',

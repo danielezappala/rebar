@@ -1,5 +1,5 @@
 {
-  "app.name": "Scaffolding",
+  "app.name": "Rebar",
   "nav.dashboard": "Dashboard",
   "nav.users": "Utenti",
   "nav.roles": "Ruoli",
@@ -53,7 +53,7 @@
   "dashboard.stat.audit_24h": "Audit (24h)",
   "dashboard.section.jobs_status": "Stato job (totale)",
   "dashboard.section.recent_audit": "Attività recente",
-  "login.title": "Accedi allo Scaffolding",
+  "login.title": "Accedi a Rebar",
   "login.subtitle": "Scegli il metodo di accesso",
   "login.tab_sso": "SSO",
   "login.sso_button": "Accedi con il tuo account",

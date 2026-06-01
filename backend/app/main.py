@@ -49,4 +49,4 @@ app.include_router(api_v1_router, prefix=settings.API_V1_STR)
 
 @app.get("/")
 def read_root():
-    return {"message": "Scaffolding API is running", "version": settings.APP_VERSION}
+    return {"message": "Rebar API is running", "version": settings.APP_VERSION}

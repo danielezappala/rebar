@@ -197,7 +197,7 @@ async def forgot_password(
             send_email.apply_async(
                 args=[
                     user.email,
-                    "Reimposta la tua password — Scaffolding",
+                    "Reimposta la tua password — Rebar",
                     f"""<html><body>
                         <h2>Reimposta la tua password</h2>
                         <p>Clicca il link per impostare una nuova password. Il link scade tra 1 ora.</p>

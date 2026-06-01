@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Scaffolding Gestionale"
+    PROJECT_NAME: str = "Rebar"
     API_V1_STR: str = "/api/v1"
     
     # Database
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     STORAGE_ENDPOINT_URL: str | None = None          # None = real AWS S3
     STORAGE_ACCESS_KEY: str = "minioadmin"
     STORAGE_SECRET_KEY: str = "minioadmin"
-    STORAGE_BUCKET: str = "scaffolding"
+    STORAGE_BUCKET: str = "rebar"
     STORAGE_REGION: str = "us-east-1"
     STORAGE_PUBLIC_URL: str | None = None            # public base URL if bucket is public
     # Comma-separated list of allowed MIME types for uploads. Empty = allow all.
@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 1025
     SMTP_USER: str | None = None
     SMTP_PASSWORD: str | None = None
-    SMTP_FROM: str = "noreply@scaffolding.local"
+    SMTP_FROM: str = "noreply@rebar.local"
     SMTP_TLS: bool = False
 
     @model_validator(mode="after")

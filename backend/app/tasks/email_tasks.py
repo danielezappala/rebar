@@ -53,7 +53,7 @@ def send_email(to: str, subject: str, body_html: str, body_text: str | None = No
 
 @celery.task(name="emails.send_welcome_email")
 def send_welcome_email(to: str, user_name: str) -> dict:
-    subject = f"Benvenuto in Scaffolding, {user_name}!"
+    subject = f"Benvenuto in Rebar, {user_name}!"
     body_html = f"""
     <html><body>
       <h2>Benvenuto, {user_name}!</h2>

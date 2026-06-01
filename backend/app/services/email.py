@@ -11,15 +11,15 @@ class EmailService:
     def send_test_email(self, to: str) -> dict:
         from app.tasks.email_tasks import send_email
 
-        subject = "Test email — Scaffolding"
+        subject = "Test email — Rebar"
         body_html = """
         <html><body>
           <h2>Test Email</h2>
-          <p>Questa è una email di test inviata dallo Scaffolding Gestionale.</p>
+          <p>Questa è una email di test inviata da Rebar.</p>
           <p>Se hai ricevuto questo messaggio, la configurazione SMTP è corretta.</p>
         </body></html>
         """
-        body_text = "Test email dallo Scaffolding. Se la ricevi, la configurazione SMTP è corretta."
+        body_text = "Test email da Rebar. Se la ricevi, la configurazione SMTP è corretta."
 
         task = send_email.apply_async(
             args=[to, subject, body_html, body_text],

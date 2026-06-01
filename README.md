@@ -1,4 +1,4 @@
-# Scaffolding Gestionale
+# Rebar
 
 Production-ready full-stack scaffold for building management applications.
 Includes auth, RBAC, async jobs, audit log, i18n (IT/EN), email notifications, and system healthcheck out of the box.
@@ -22,7 +22,7 @@ Includes auth, RBAC, async jobs, audit log, i18n (IT/EN), email notifications, a
 
 ```bash
 # 1. Create a new project from the scaffold (no git history included)
-npx degit github:<your-org>/scaffolding-gestionale my-project
+npx degit github:<your-org>/rebar my-project
 cd my-project
 git init && git add -A && git commit -m "initial scaffold"
 
@@ -126,7 +126,7 @@ The backend test suite (15 tests) uses a per-test PostgreSQL schema lifecycle â€
 | `EMAILS_ENABLED` | `False` | Set `True` to actually send emails |
 | `SMTP_HOST` | `localhost` | SMTP server host |
 | `SMTP_PORT` | `1025` | SMTP server port |
-| `SMTP_FROM` | `noreply@scaffolding.local` | Sender address |
+| `SMTP_FROM` | `noreply@rebar.local` | Sender address |
 | `SMTP_TLS` | `False` | Use SMTP_SSL (port 465) |
 | `SMTP_USER` / `SMTP_PASSWORD` | â€” | SMTP auth credentials |
 | `FLOWER_BASIC_AUTH` | `admin:admin` | Basic auth for Flower dashboard |
