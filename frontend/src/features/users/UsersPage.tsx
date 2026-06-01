@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -33,6 +34,9 @@ const UsersPage: React.FC = () => {
     const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
   });
   const canTriggerJobs = usePermission('jobs.trigger');
+  const canInvite = usePermission('users.invite');
+  const [showInvite, setShowInvite] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -56,6 +60,19 @@ const UsersPage: React.FC = () => {
     onSuccess: (res) => navigate(`/jobs/${res.job_id}`),
   });
 
+  const inviteMutation = useMutation({
+    mutationFn: (email: string) => import('../../lib/api').then(m => m.default.post('/invites', { email })),
+    onSuccess: () => {
+      toast.success(t('users.invite_sent'));
+      setShowInvite(false);
+      setInviteEmail('');
+    },
+    onError: (err: unknown) => {
+      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? t('common.toast.error');
+      toast.error(msg);
+    },
+  });
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearch(searchInput);
@@ -65,23 +82,54 @@ const UsersPage: React.FC = () => {
   const totalPages = data ? Math.ceil(data.total / limit) : 0;
   const currentPage = Math.floor(skip / limit) + 1;
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <TableSkeleton />;
   if (isError) return <div className="text-red-500">{t('users.error')}</div>;
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">{t('users.title')}</h1>
-        {canTriggerJobs && (
-          <Button
-            onClick={() => exportMutation.mutate()}
-            disabled={exportMutation.isPending}
-            className="bg-green-600 hover:bg-green-700 disabled:opacity-50"
-          >
-            {exportMutation.isPending ? t('users.export_starting') : t('users.export_csv')}
-          </Button>
-        )}
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>{t('users.title')}</h1>
+        <div className="flex gap-2">
+          {canInvite && (
+            <Button variant="outline" onClick={() => setShowInvite(v => !v)}>
+              {t('users.invite')}
+            </Button>
+          )}
+          {canTriggerJobs && (
+            <Button onClick={() => exportMutation.mutate()} disabled={exportMutation.isPending}>
+              {exportMutation.isPending ? t('users.export_starting') : t('users.export_csv')}
+            </Button>
+          )}
+        </div>
       </div>
+
+      {showInvite && (
+        <div className="mb-4 p-4 rounded-xl flex gap-2 items-end"
+          style={{ background: 'var(--surface)', border: '1px solid var(--border-color)' }}>
+          <div className="flex-1">
+            <label className="text-xs font-medium mb-1 block" style={{ color: 'var(--text-subtle)' }}>
+              {t('users.invite_email')}
+            </label>
+            <input
+              type="email"
+              value={inviteEmail}
+              onChange={e => setInviteEmail(e.target.value)}
+              placeholder="email@esempio.com"
+              className="w-full px-3 py-1.5 text-sm rounded-md"
+              style={{ border: '1px solid var(--input)', background: 'var(--surface)', color: 'var(--text)' }}
+            />
+          </div>
+          <Button
+            onClick={() => inviteEmail && inviteMutation.mutate(inviteEmail)}
+            disabled={!inviteEmail || inviteMutation.isPending}
+          >
+            {inviteMutation.isPending ? t('common.loading') : t('users.invite_send')}
+          </Button>
+          <Button variant="ghost" onClick={() => { setShowInvite(false); setInviteEmail(''); }}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      )}
 
       <form onSubmit={handleSearch} className="mb-4 flex gap-2">
         <Input

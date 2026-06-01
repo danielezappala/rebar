@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CardListSkeleton } from '@/components/ui/TableSkeleton';
 import { toast } from 'sonner';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ const RoleDetailPage: React.FC = () => {
     onError: () => toast.error(t('common.toast.error')),
   });
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <CardListSkeleton />;
   if (!role) return <div className="text-red-500">{t('roles.not_found')}</div>;
 
   const assignedKeys = new Set(role.permissions.map((p) => p.key));

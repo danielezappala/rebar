@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { useAuth } from '../auth/AuthContext';
 import api from '../../lib/api';
 import { Button } from '@/components/ui/button';
@@ -11,23 +12,53 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 const ProfilePage: React.FC = () => {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
-  const [editName, setEditName] = useState(false);
+
   const [name, setName] = useState(user?.full_name ?? '');
-  const [saved, setSaved] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url ?? '');
+  const [editProfile, setEditProfile] = useState(false);
+
+  const [currentPwd, setCurrentPwd] = useState('');
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
+  const [showPwdForm, setShowPwdForm] = useState(false);
 
   useEffect(() => {
     setName(user?.full_name ?? '');
-  }, [user?.full_name]);
+    setAvatarUrl(user?.avatar_url ?? '');
+  }, [user?.full_name, user?.avatar_url]);
 
-  const updateMutation = useMutation({
-    mutationFn: (full_name: string) => api.patch('/users/me', { full_name }),
+  const profileMutation = useMutation({
+    mutationFn: (payload: { full_name: string; avatar_url: string }) =>
+      api.patch('/users/me', payload),
     onSuccess: async () => {
       await refreshUser();
-      setEditName(false);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
+      setEditProfile(false);
+      toast.success(t('common.toast.saved'));
+    },
+    onError: () => toast.error(t('common.toast.error')),
+  });
+
+  const passwordMutation = useMutation({
+    mutationFn: (payload: { current_password: string; new_password: string }) =>
+      api.post('/users/me/change-password', payload),
+    onSuccess: () => {
+      setCurrentPwd(''); setNewPwd(''); setConfirmPwd('');
+      setShowPwdForm(false);
+      toast.success(t('profile.password_changed'));
+    },
+    onError: (err: unknown) => {
+      const msg = (err as { response?: { data?: { detail?: string } } })
+        ?.response?.data?.detail ?? t('common.toast.error');
+      toast.error(msg);
     },
   });
+
+  const handlePasswordSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPwd !== confirmPwd) { toast.error(t('auth.reset.mismatch')); return; }
+    if (newPwd.length < 8) { toast.error(t('auth.reset.too_short')); return; }
+    passwordMutation.mutate({ current_password: currentPwd, new_password: newPwd });
+  };
 
   if (!user) return null;
 
@@ -35,73 +66,135 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">{t('profile.title')}</h1>
+      <h1 className="text-2xl font-bold mb-6" style={{ color: 'var(--text)' }}>
+        {t('profile.title')}
+      </h1>
 
       {/* Avatar + info */}
       <Card className="mb-4">
         <CardContent className="p-6">
           <div className="flex items-center gap-5 mb-6">
             {user.avatar_url ? (
-              <img src={user.avatar_url} alt="" className="w-16 h-16 rounded-full" />
+              <img src={user.avatar_url} alt="" className="w-16 h-16 rounded-full object-cover" />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-semibold">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-semibold flex-none"
+                style={{ background: 'var(--brand)' }}>
                 {initials}
               </div>
             )}
             <div>
-              <p className="text-lg font-semibold text-gray-900">{user.full_name ?? user.email}</p>
-              <p className="text-sm text-gray-500">{user.email}</p>
+              <p className="text-lg font-semibold" style={{ color: 'var(--text)' }}>
+                {user.full_name ?? user.email}
+              </p>
+              <p className="text-sm" style={{ color: 'var(--text-subtle)' }}>{user.email}</p>
               {user.is_superuser && (
-                <span className="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-700">
+                <span className="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                  style={{ background: 'var(--brand-subtle-bg)', color: 'var(--brand-subtle-tx)' }}>
                   Superuser
                 </span>
               )}
             </div>
           </div>
 
-          {/* Edit name */}
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-1">{t('profile.field.name')}</Label>
-            {editName ? (
-              <div className="flex gap-2">
+          {/* Edit profile */}
+          {editProfile ? (
+            <div className="space-y-3">
+              <div>
+                <Label className="text-xs font-medium mb-1">{t('profile.field.name')}</Label>
+                <Input value={name} onChange={e => setName(e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-xs font-medium mb-1">{t('profile.field.avatar_url')}</Label>
                 <Input
-                  type="text"
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  className="flex-1"
-                  autoFocus
+                  value={avatarUrl}
+                  onChange={e => setAvatarUrl(e.target.value)}
+                  placeholder="https://..."
                 />
+              </div>
+              <div className="flex gap-2 pt-1">
                 <Button
-                  onClick={() => updateMutation.mutate(name)}
-                  disabled={updateMutation.isPending || !name.trim()}
+                  onClick={() => profileMutation.mutate({ full_name: name, avatar_url: avatarUrl })}
+                  disabled={profileMutation.isPending || !name.trim()}
                 >
-                  {updateMutation.isPending ? t('common.loading') : t('common.save')}
+                  {profileMutation.isPending ? t('common.loading') : t('common.save')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => { setEditName(false); setName(user.full_name ?? ''); }}
-                >
+                <Button variant="ghost" onClick={() => {
+                  setEditProfile(false);
+                  setName(user.full_name ?? '');
+                  setAvatarUrl(user.avatar_url ?? '');
+                }}>
                   {t('common.cancel')}
                 </Button>
               </div>
-            ) : (
+            </div>
+          ) : (
+            <div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-800">{user.full_name ?? <span className="text-gray-400">{t('profile.name_not_set')}</span>}</span>
-                <Button variant="link" size="sm" onClick={() => setEditName(true)}>
+                <div>
+                  <Label className="text-xs font-medium mb-0.5 block">{t('profile.field.name')}</Label>
+                  <span className="text-sm" style={{ color: 'var(--text)' }}>
+                    {user.full_name ?? <span style={{ color: 'var(--text-subtlest)' }}>{t('profile.name_not_set')}</span>}
+                  </span>
+                </div>
+                <Button variant="link" size="sm" onClick={() => setEditProfile(true)}>
                   {t('common.edit')}
                 </Button>
               </div>
-            )}
-            {saved && <p className="mt-1 text-xs text-green-600">{t('profile.saved')}</p>}
-            {updateMutation.isError && <p className="mt-1 text-xs text-red-600">{t('profile.save_error')}</p>}
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-gray-100">
-            <Label className="block text-sm font-medium text-gray-700 mb-1">{t('profile.field.email')}</Label>
-            <p className="text-sm text-gray-600">{user.email}</p>
-            <p className="text-xs text-gray-400 mt-0.5">{t('profile.email_readonly')}</p>
-          </div>
+              <div className="mt-4 pt-4" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <Label className="text-xs font-medium mb-0.5 block">{t('profile.field.email')}</Label>
+                <p className="text-sm" style={{ color: 'var(--text-subtle)' }}>{user.email}</p>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--text-subtlest)' }}>
+                  {t('profile.email_readonly')}
+                </p>
+              </div>
+            </div>
+          )}
         </CardContent>
+      </Card>
+
+      {/* Change password */}
+      <Card className="mb-4">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">{t('profile.section.password')}</CardTitle>
+            {!showPwdForm && (
+              <Button variant="link" size="sm" onClick={() => setShowPwdForm(true)}>
+                {t('profile.change_password')}
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+        {showPwdForm && (
+          <CardContent>
+            <form onSubmit={handlePasswordSubmit} className="space-y-3">
+              {user && (user as { hashed_password?: string }).hashed_password !== undefined && (
+                <div>
+                  <Label className="text-xs font-medium mb-1">{t('profile.current_password')}</Label>
+                  <Input type="password" value={currentPwd} onChange={e => setCurrentPwd(e.target.value)} autoComplete="current-password" />
+                </div>
+              )}
+              <div>
+                <Label className="text-xs font-medium mb-1">{t('auth.reset.new_password')}</Label>
+                <Input type="password" value={newPwd} onChange={e => setNewPwd(e.target.value)} required autoComplete="new-password" />
+              </div>
+              <div>
+                <Label className="text-xs font-medium mb-1">{t('auth.reset.confirm_password')}</Label>
+                <Input type="password" value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)} required autoComplete="new-password" />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" disabled={passwordMutation.isPending}>
+                  {passwordMutation.isPending ? t('common.loading') : t('common.save')}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => {
+                  setShowPwdForm(false);
+                  setCurrentPwd(''); setNewPwd(''); setConfirmPwd('');
+                }}>
+                  {t('common.cancel')}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        )}
       </Card>
 
       {/* Ruoli */}
@@ -111,11 +204,12 @@ const ProfilePage: React.FC = () => {
         </CardHeader>
         <CardContent>
           {user.roles.length === 0 ? (
-            <p className="text-sm text-gray-500">{t('profile.no_roles')}</p>
+            <p className="text-sm" style={{ color: 'var(--text-subtle)' }}>{t('profile.no_roles')}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {user.roles.map(role => (
-                <span key={role} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm font-medium">
+                <span key={role} className="px-3 py-1 rounded-full text-sm font-medium"
+                  style={{ background: 'var(--surface-sunken)', color: 'var(--text)' }}>
                   {role}
                 </span>
               ))}
@@ -130,13 +224,16 @@ const ProfilePage: React.FC = () => {
           <CardHeader className="pb-3">
             <CardTitle className="text-base">
               {t('profile.section.permissions')}
-              <span className="ml-2 text-sm font-normal text-gray-400">({user.permissions.length})</span>
+              <span className="ml-2 text-sm font-normal" style={{ color: 'var(--text-subtlest)' }}>
+                ({user.permissions.length})
+              </span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-1.5">
               {[...user.permissions].sort().map(perm => (
-                <span key={perm} className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs font-mono">
+                <span key={perm} className="px-2 py-0.5 rounded text-xs font-mono"
+                  style={{ background: 'var(--brand-subtle-bg)', color: 'var(--brand-subtle-tx)' }}>
                   {perm}
                 </span>
               ))}

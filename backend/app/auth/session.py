@@ -46,4 +46,16 @@ class SessionManager:
         except BadSignature:
             pass
 
+    def store_oidc_state(self, state: str, verifier: str) -> None:
+        data = json.dumps({"verifier": verifier})
+        self.redis.setex(f"oidc_state:{state}", 300, data)  # 5 min TTL
+
+    def consume_oidc_state(self, state: str) -> Optional[dict]:
+        key = f"oidc_state:{state}"
+        data = self.redis.get(key)
+        if not data:
+            return None
+        self.redis.delete(key)
+        return json.loads(data)
+
 session_manager = SessionManager()

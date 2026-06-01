@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -57,7 +58,7 @@ const RolesPage: React.FC = () => {
     onError: () => toast.error(t('common.toast.error')),
   });
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <TableSkeleton />;
   if (isError) return <div className="text-red-500">{t('roles.error')}</div>;
 
   return (

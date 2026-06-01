@@ -2,7 +2,14 @@
   "permissions": {
     "allow": [
       "Read(//private/tmp/**)",
-      "Bash(npm init *)"
+      "Bash(npm init *)",
+      "Bash(SESSION=Ik85a3RQTlBhdWw3T1pDbGRvQTNDZ2lEU1JtYndDcUlsa1NUNmlrN1Ztc00i.Bwq3cfaqLZWIqBq8CGFhBm1r24w node /tmp/verify.js)",
+      "Read(//tmp/verify_screenshots/**)",
+      "Read(//private/tmp/verify_screenshots/**)",
+      "Bash(docker volume *)",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs -r docker volume rm)",
+      "Bash(curl -s http://localhost:8003/api/v1/auth/me)"
     ]
   }
 }

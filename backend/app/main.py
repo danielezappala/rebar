@@ -8,6 +8,9 @@ from slowapi.errors import RateLimitExceeded
 from app.core import startup as _startup  # noqa: F401 — records process_start_time at import
 from app.core.config import settings
 from app.core.limiter import limiter
+from app.core.logging import configure_logging, RequestLoggingMiddleware
+
+configure_logging(level=settings.LOG_LEVEL)
 
 if settings.SENTRY_DSN:
     sentry_sdk.init(
@@ -29,6 +32,7 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,

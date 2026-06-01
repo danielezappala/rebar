@@ -26,10 +26,27 @@ class Settings(BaseSettings):
     def redis_url(self) -> str:
         return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/0"
     
-    # Auth
-    GOOGLE_CLIENT_ID: str | None = None
-    GOOGLE_CLIENT_SECRET: str | None = None
+    # Auth — OIDC (provider-agnostic)
+    # Per Google: OIDC_ISSUER=https://accounts.google.com
+    # Per Keycloak: OIDC_ISSUER=https://keycloak.example.com/realms/myrealm
+    OIDC_ISSUER: str = "https://accounts.google.com"
+    OIDC_CLIENT_ID: str | None = None
+    OIDC_CLIENT_SECRET: str | None = None
+    OIDC_SCOPES: str = "openid email profile"
+    OIDC_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/oidc/callback"
+
     SESSION_SECRET_KEY: str = "change-me-in-production"
+
+    @property
+    def oidc_client(self):
+        """Lazy-built OIDCClient singleton."""
+        from app.auth.oidc import OIDCClient
+        return OIDCClient(
+            issuer=self.OIDC_ISSUER,
+            client_id=self.OIDC_CLIENT_ID or "",
+            client_secret=self.OIDC_CLIENT_SECRET,
+            scopes=self.OIDC_SCOPES.split(),
+        )
     
     # Seed
     INITIAL_SUPERUSER_EMAIL: str | None = None
@@ -43,6 +60,15 @@ class Settings(BaseSettings):
     APP_VERSION: str = "0.1.0"
     ENVIRONMENT: str = "development"
     FRONTEND_URL: str = "http://localhost:5173"
+    LOG_LEVEL: str = "INFO"
+
+    # Storage (S3 / MinIO)
+    STORAGE_ENDPOINT_URL: str | None = None          # None = real AWS S3
+    STORAGE_ACCESS_KEY: str = "minioadmin"
+    STORAGE_SECRET_KEY: str = "minioadmin"
+    STORAGE_BUCKET: str = "scaffolding"
+    STORAGE_REGION: str = "us-east-1"
+    STORAGE_PUBLIC_URL: str | None = None            # public base URL if bucket is public
 
     # CORS
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:5173"]

@@ -7,19 +7,11 @@ vi.mock('../features/auth/AuthContext', () => ({
   useAuth: () => ({
     user: null,
     isLoading: false,
-    login: vi.fn(),
+    loginWithOIDC: vi.fn(),
+    loginWithEmail: vi.fn(),
     logout: vi.fn(),
   }),
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
-vi.mock('@react-oauth/google', () => ({
-  GoogleLogin: ({ onSuccess }: { onSuccess: (r: unknown) => void }) => (
-    <button onClick={() => onSuccess({ credential: 'fake-token' })}>
-      Sign in with Google
-    </button>
-  ),
-  GoogleOAuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 import LoginPage from '../features/auth/LoginPage';
@@ -33,12 +25,12 @@ describe('LoginPage', () => {
     );
   });
 
-  it('shows the Google login button', () => {
+  it('shows the SSO login button', () => {
     render(
       <MemoryRouter>
         <LoginPage />
       </MemoryRouter>
     );
-    expect(screen.getByText('Sign in with Google')).toBeInTheDocument();
+    expect(screen.getByText(/sign in with your account/i)).toBeInTheDocument();
   });
 });

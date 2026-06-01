@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
@@ -68,7 +69,7 @@ const AuditPage: React.FC = () => {
   const currentPage = Math.floor(skip / limit) + 1;
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <TableSkeleton />;
   if (isError) return <div className="text-red-500">{t('audit.error')}</div>;
 
   return (

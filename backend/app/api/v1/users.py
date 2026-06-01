@@ -6,7 +6,7 @@ from app.db.base import get_db
 from app.auth.dependencies import require_permission
 from app.models.user import User
 from app.services.user import UserService
-from app.schemas.user import UserResponse, UserListResponse, UserUpdate, MeUpdate, AssignRoleRequest
+from app.schemas.user import UserResponse, UserListResponse, UserUpdate, MeUpdate, AssignRoleRequest, ChangePasswordRequest
 from app.auth.dependencies import get_current_user
 from app.audit import audit_log
 
@@ -29,9 +29,32 @@ async def update_me(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    user = await service.update_user(current_user.id, UserUpdate(full_name=data.full_name))
+    user = await service.update_user(
+        current_user.id,
+        UserUpdate(full_name=data.full_name, avatar_url=data.avatar_url),
+    )
     await db.commit()
     return UserResponse.model_validate(user)
+
+
+@router.post("/me/change-password", status_code=204)
+async def change_password(
+    data: ChangePasswordRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from fastapi import HTTPException, status
+    from app.auth.password import verify_password, hash_password
+
+    if len(data.new_password) < 8:
+        raise HTTPException(status_code=422, detail="La password deve essere di almeno 8 caratteri.")
+
+    if current_user.hashed_password:
+        if not verify_password(data.current_password, current_user.hashed_password):
+            raise HTTPException(status_code=400, detail="Password attuale non corretta.")
+
+    current_user.hashed_password = hash_password(data.new_password)
+    await db.commit()
 
 
 @router.get("", response_model=UserListResponse)

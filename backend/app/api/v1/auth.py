@@ -2,6 +2,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, Cookie, status
+from fastapi.responses import RedirectResponse
 from itsdangerous import SignatureExpired, BadSignature
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,81 +10,110 @@ from sqlalchemy import select
 
 from app.db.base import get_db
 from app.models.user import User, AuthAccount
-from app.auth.providers.google import GoogleAuthProvider
 from app.auth.password import (
     hash_password, verify_password,
     create_reset_token, verify_reset_token,
 )
 from app.auth.session import session_manager
 from app.auth.dependencies import get_current_user
+from app.core.config import settings
 from app.core.limiter import limiter
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth")
 
 
-class GoogleLoginRequest(BaseModel):
-    token: str
+def _set_session_cookie(response: Response, user_id: int) -> None:
+    signed = session_manager.create_session(user_id)
+    response.set_cookie(
+        key="session_id",
+        value=signed,
+        httponly=True,
+        secure=False,  # True in produzione HTTPS
+        samesite="lax",
+        max_age=7 * 24 * 3600,
+    )
 
 
-@router.post("/login/google")
-@limiter.limit("10/minute")
-async def login_google(
-    request: Request,
-    body: GoogleLoginRequest,
-    response: Response,
-    db: AsyncSession = Depends(get_db),
-):
-    provider = GoogleAuthProvider()
-    user_info = await provider.verify_token(body.token)
-
+async def _upsert_oidc_user(db: AsyncSession, user_info) -> int:
+    """Find or create the application user for an OIDC identity. Returns user_id."""
     stmt = select(AuthAccount).where(
-        AuthAccount.provider == "google",
+        AuthAccount.provider == user_info.issuer,
         AuthAccount.provider_subject == user_info.subject,
     )
     result = await db.execute(stmt)
     auth_account = result.scalar_one_or_none()
 
     if auth_account:
-        user_id = auth_account.user_id
-    else:
-        stmt = select(User).where(User.email == user_info.email)
-        result = await db.execute(stmt)
-        user = result.scalar_one_or_none()
+        return auth_account.user_id
 
-        if not user:
-            user = User(
-                email=user_info.email,
-                full_name=user_info.name,
-                avatar_url=user_info.picture,
-            )
-            db.add(user)
-            await db.flush()
+    # Reconcile by email (safe: admin-triggered, not automatic trust escalation)
+    stmt = select(User).where(User.email == user_info.email)
+    result = await db.execute(stmt)
+    user = result.scalar_one_or_none()
 
-        auth_account = AuthAccount(
-            user_id=user.id,
-            provider="google",
-            provider_subject=user_info.subject,
-            provider_email=user_info.email,
-            provider_name=user_info.name,
-            provider_avatar_url=user_info.picture,
+    if not user:
+        user = User(
+            email=user_info.email,
+            full_name=user_info.name,
+            avatar_url=user_info.picture,
         )
-        db.add(auth_account)
-        user_id = user.id
+        db.add(user)
+        await db.flush()
 
+    auth_account = AuthAccount(
+        user_id=user.id,
+        provider=user_info.issuer,          # stable issuer URL, not "google"
+        provider_subject=user_info.subject,
+        provider_email=user_info.email,
+        provider_name=user_info.name,
+        provider_avatar_url=user_info.picture,
+    )
+    db.add(auth_account)
+    return user.id
+
+
+# ── OIDC authorization-code + PKCE flow ──────────────────────────────────────
+
+@router.get("/oidc/login")
+async def oidc_login(request: Request):
+    """Return the provider authorization URL to start the OIDC flow."""
+    auth_url, state, verifier = await settings.oidc_client.build_auth_url(
+        settings.OIDC_REDIRECT_URI
+    )
+    session_manager.store_oidc_state(state, verifier)
+    return {"auth_url": auth_url}
+
+
+@router.get("/oidc/callback")
+async def oidc_callback(
+    request: Request,
+    code: str,
+    state: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Handle the OIDC provider redirect, exchange code, create session."""
+    state_data = session_manager.consume_oidc_state(state)
+    if not state_data:
+        raise HTTPException(status_code=400, detail="OAuth state non valido o scaduto")
+
+    try:
+        token_response = await settings.oidc_client.exchange_code(
+            code=code,
+            code_verifier=state_data["verifier"],
+            redirect_uri=settings.OIDC_REDIRECT_URI,
+        )
+        user_info = await settings.oidc_client.validate_id_token(token_response.id_token)
+    except ValueError as exc:
+        logger.warning("OIDC callback error: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    user_id = await _upsert_oidc_user(db, user_info)
     await db.commit()
 
-    signed_session_id = session_manager.create_session(user_id)
-    response.set_cookie(
-        key="session_id",
-        value=signed_session_id,
-        httponly=True,
-        secure=False,  # True in produzione
-        samesite="lax",
-        max_age=7 * 24 * 3600,
-    )
-
-    return {"status": "ok"}
+    redirect = RedirectResponse(url=settings.FRONTEND_URL, status_code=302)
+    _set_session_cookie(redirect, user_id)
+    return redirect
 
 
 @router.get("/me")
@@ -132,15 +162,7 @@ async def login_email(
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account disattivato")
 
-    signed_session_id = session_manager.create_session(user.id)
-    response.set_cookie(
-        key="session_id",
-        value=signed_session_id,
-        httponly=True,
-        secure=False,
-        samesite="lax",
-        max_age=7 * 24 * 3600,
-    )
+    _set_session_cookie(response, user.id)
     return {"status": "ok"}
 
 

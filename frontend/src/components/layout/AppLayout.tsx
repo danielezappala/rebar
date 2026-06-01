@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Search, Plus, Bell, Settings, AlertTriangle, Menu, Sun, Moon } from 'lucide-react';
 import Sidebar from './Sidebar';
 import { useDarkMode } from '../../hooks/useDarkMode';
+import { CommandPalette } from '../CommandPalette';
 
 /* ── Error boundary ──────────────────────────────────────────────────────── */
 class ErrorBoundary extends React.Component<
@@ -163,6 +164,18 @@ const AppLayout: React.FC = () => {
     localStorage.getItem('sidebar-collapsed') === 'true'
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setCmdOpen(o => !o);
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
 
   const toggleCollapsed = () => {
     setCollapsed(c => {
@@ -174,6 +187,7 @@ const AppLayout: React.FC = () => {
 
   return (
     <ErrorBoundary>
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
       <div className="flex h-screen overflow-hidden" style={{ background: 'var(--page-bg)' }}>
         {/* Mobile backdrop */}
         {mobileOpen && (
@@ -188,6 +202,7 @@ const AppLayout: React.FC = () => {
           mobileOpen={mobileOpen}
           onToggleCollapsed={toggleCollapsed}
           onCloseMobile={() => setMobileOpen(false)}
+          onOpenSearch={() => setCmdOpen(true)}
         />
 
         <div className="flex flex-col flex-1 min-w-0 overflow-hidden">

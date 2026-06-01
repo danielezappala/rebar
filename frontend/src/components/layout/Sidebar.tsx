@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 export interface SidebarProps {
   collapsed: boolean;
+  onOpenSearch?: () => void;
   mobileOpen: boolean;
   onToggleCollapsed: () => void;
   onCloseMobile: () => void;
@@ -109,7 +110,7 @@ const NavItem: React.FC<{
 );
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
-const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onToggleCollapsed, onCloseMobile }) => {
+const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onToggleCollapsed, onCloseMobile, onOpenSearch }) => {
   const { user, logout } = useAuth();
   const { t, i18n } = useTranslation();
   useLocation();
@@ -211,8 +212,10 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onToggleCollap
       {/* ── Search hint ── */}
       <div className={cn('px-3 pt-3 shrink-0', collapsed && 'md:px-2')}>
         <div
+          onClick={onOpenSearch}
           className={cn(
-            'flex items-center gap-2 rounded-md text-[13px] cursor-default transition-colors',
+            'flex items-center gap-2 rounded-md text-[13px] transition-colors',
+            onOpenSearch ? 'cursor-pointer' : 'cursor-default',
             collapsed ? 'md:justify-center md:px-1.5 md:py-1.5 px-2.5 py-1.5' : 'px-2.5 py-1.5',
           )}
           style={{

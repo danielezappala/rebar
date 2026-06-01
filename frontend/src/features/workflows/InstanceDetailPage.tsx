@@ -1,4 +1,5 @@
 import React from 'react';
+import { CardListSkeleton } from '@/components/ui/TableSkeleton';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +31,7 @@ const InstanceDetailPage: React.FC = () => {
     enabled: !!instance,
   });
 
-  if (isLoading) return <p className="text-sm text-gray-500">{t('common.loading')}</p>;
+  if (isLoading) return <CardListSkeleton />;
   if (isError || !instance) return <p className="text-sm text-red-600">{t('workflows.error.not_found')}</p>;
 
   return (

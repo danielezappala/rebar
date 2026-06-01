@@ -14,7 +14,8 @@ interface User {
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  login: (googleToken: string) => Promise<void>;
+  loginWithOIDC: () => Promise<void>;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -40,8 +41,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchUser();
   }, []);
 
-  const login = async (googleToken: string) => {
-    await api.post('/auth/login/google', { token: googleToken });
+  const loginWithOIDC = async () => {
+    const response = await api.get('/auth/oidc/login');
+    window.location.href = response.data.auth_url;
+  };
+
+  const loginWithEmail = async (email: string, password: string) => {
+    await api.post('/auth/login/email', { email, password });
     await fetchUser();
   };
 
@@ -51,7 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout, refreshUser: fetchUser }}>
+    <AuthContext.Provider value={{ user, isLoading, loginWithOIDC, loginWithEmail, logout, refreshUser: fetchUser }}>
       {children}
     </AuthContext.Provider>
   );

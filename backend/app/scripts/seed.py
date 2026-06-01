@@ -11,6 +11,7 @@ PERMISSIONS = [
     ("users.read", "Visualizzare gli utenti"),
     ("users.write", "Creare e modificare gli utenti"),
     ("users.delete", "Disattivare gli utenti"),
+    ("users.invite", "Invitare nuovi utenti"),
     ("roles.read", "Visualizzare i ruoli"),
     ("roles.write", "Creare e modificare i ruoli"),
     ("jobs.read", "Visualizzare i job"),
@@ -30,7 +31,7 @@ ROLES = [
         "name": "Administrator",
         "description": "Accesso completo a tutte le funzionalità",
         "is_system_role": True,
-        "permissions": [p[0] for p in PERMISSIONS],
+        "permissions": [p[0] for p in PERMISSIONS if p[0] != "users.invite"] + ["users.invite"],
     },
     {
         "key": "editor",

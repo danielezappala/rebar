@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { ChevronDown } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -75,7 +76,7 @@ const JobsPage: React.FC = () => {
   const totalPages = data ? Math.ceil(data.total / limit) : 0;
   const currentPage = Math.floor(skip / limit) + 1;
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <TableSkeleton />;
   if (isError) return <div className="text-red-500">{t('jobs.error')}</div>;
 
   return (

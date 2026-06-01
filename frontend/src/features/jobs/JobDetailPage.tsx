@@ -1,4 +1,5 @@
 import React from 'react';
+import { CardListSkeleton } from '@/components/ui/TableSkeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +75,7 @@ const JobDetailPage: React.FC = () => {
     onError: () => toast.error(t('common.toast.error')),
   });
 
-  if (isLoading) return <div className="text-gray-500">{t('common.loading')}</div>;
+  if (isLoading) return <CardListSkeleton items={1} />;
   if (isError || !job) return <div className="text-red-500">{t('jobs.detail.not_found')}</div>;
 
   // Merge live stream status with fetched data

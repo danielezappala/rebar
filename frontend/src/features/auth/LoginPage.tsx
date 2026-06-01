@@ -1,30 +1,29 @@
 import React, { useState } from 'react';
-import { GoogleLogin } from '@react-oauth/google';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const LoginPage: React.FC = () => {
-  const { login, refreshUser } = useAuth();
-  const navigate = useNavigate();
+  const { loginWithOIDC, loginWithEmail } = useAuth();
   const { t } = useTranslation();
 
-  const [mode, setMode] = useState<'google' | 'email'>('google');
+  const [mode, setMode] = useState<'oidc' | 'email'>('oidc');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
+  const handleOIDCLogin = async () => {
+    setError('');
+    setLoading(true);
     try {
-      await login(credentialResponse.credential!);
-      navigate('/');
+      await loginWithOIDC();
     } catch {
       setError(t('login.error'));
+      setLoading(false);
     }
   };
 
@@ -33,15 +32,10 @@ const LoginPage: React.FC = () => {
     setError('');
     setLoading(true);
     try {
-      await axios.post('/api/v1/auth/login/email', { email, password });
-      await refreshUser();
-      navigate('/');
+      await loginWithEmail(email, password);
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail ?? t('login.error'));
-      } else {
-        setError(t('login.error'));
-      }
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setError(detail ?? t('login.error'));
     } finally {
       setLoading(false);
     }
@@ -62,7 +56,7 @@ const LoginPage: React.FC = () => {
 
         {/* Tab toggle */}
         <div className="flex rounded-lg p-0.5 mb-6" style={{ background: 'var(--surface-sunken)' }}>
-          {(['google', 'email'] as const).map((m) => (
+          {(['oidc', 'email'] as const).map((m) => (
             <button
               key={m}
               className="flex-1 py-1.5 text-sm font-medium rounded-md transition-all"
@@ -73,14 +67,21 @@ const LoginPage: React.FC = () => {
               }}
               onClick={() => { setMode(m); setError(''); }}
             >
-              {m === 'google' ? 'Google' : t('login.tab_email')}
+              {m === 'oidc' ? t('login.tab_sso') : t('login.tab_email')}
             </button>
           ))}
         </div>
 
-        {mode === 'google' ? (
-          <div className="flex justify-center">
-            <GoogleLogin onSuccess={handleGoogleSuccess} onError={() => setError(t('login.error'))} useOneTap />
+        {mode === 'oidc' ? (
+          <div className="flex flex-col gap-3">
+            <Button
+              className="w-full"
+              onClick={handleOIDCLogin}
+              disabled={loading}
+            >
+              {loading ? t('common.loading') : t('login.sso_button')}
+            </Button>
+            {error && <p className="text-sm text-red-600 text-center">{error}</p>}
           </div>
         ) : (
           <form onSubmit={handleEmailLogin} className="space-y-4">

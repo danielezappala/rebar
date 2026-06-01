@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CardListSkeleton } from '@/components/ui/TableSkeleton';
 import { toast } from 'sonner';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ const DefinitionDetailPage: React.FC = () => {
     onError: () => toast.error(t('common.toast.error')),
   });
 
-  if (isLoading) return <p className="text-sm text-gray-500">{t('common.loading')}</p>;
+  if (isLoading) return <CardListSkeleton />;
   if (isError || !def) return <p className="text-sm text-red-600">{t('workflows.def.not_found')}</p>;
 
   const stateOptions = def.states.map(s => s.name);

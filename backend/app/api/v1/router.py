@@ -2,6 +2,8 @@ from fastapi import APIRouter
 
 from app.api.v1 import auth
 from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.invites import router as invites_router
+from app.api.v1.attachments import router as attachments_router
 from app.api.v1.users import router as users_router
 from app.api.v1.roles import router as roles_router, permissions_router
 from app.api.v1.jobs import router as jobs_router
@@ -14,6 +16,8 @@ router = APIRouter()
 
 router.include_router(auth.router, tags=["auth"])
 router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
+router.include_router(invites_router, tags=["invites"])
+router.include_router(attachments_router, tags=["attachments"])
 router.include_router(users_router, prefix="/users", tags=["users"])
 router.include_router(roles_router, prefix="/roles", tags=["roles"])
 router.include_router(permissions_router, prefix="/permissions", tags=["permissions"])
