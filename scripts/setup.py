@@ -115,44 +115,38 @@ def main() -> None:
     with open(env_example) as f:
         lines = f.read().splitlines()
 
-    # ── Google OAuth ───────────────────────────────────────────────────────────
-    _header("Google OAuth")
-    _info("Il login usa Google OAuth. Serve un Client ID da Google Cloud.")
+    # ── OIDC ───────────────────────────────────────────────────────────────────
+    _header("Autenticazione OIDC")
+    _info("Il login usa OpenID Connect (OIDC) — funziona con qualsiasi provider compatibile.")
     _info("")
-    _info("Se non hai ancora un progetto Google Cloud, segui questi passi:")
+    _info("Provider supportati (esempi):")
+    _info("  Google:    OIDC_ISSUER = https://accounts.google.com")
+    _info("  Auth0:     OIDC_ISSUER = https://<tenant>.auth0.com")
+    _info("  Keycloak:  OIDC_ISSUER = https://keycloak.example.com/realms/<realm>")
+    _info("  Entra ID:  OIDC_ISSUER = https://login.microsoftonline.com/<tenant>/v2.0")
     _info("")
-    _info("  1. Vai su  https://console.cloud.google.com/")
-    _info("     Crea un nuovo progetto (menu in alto → 'Nuovo progetto').")
-    _info("")
-    _info("  2. Configura la schermata di consenso OAuth:")
-    _info("     Menu → API e servizi → Schermata consenso OAuth")
-    _info("     https://console.cloud.google.com/apis/credentials/consent")
-    _info("     → Scegli 'Esterno' per account Google personali,")
-    _info("       'Interno' per account Google Workspace aziendali.")
-    _info("     → Compila nome app, email supporto → Salva.")
-    _info("")
-    _info("  3. Crea le credenziali OAuth:")
-    _info("     Menu → API e servizi → Credenziali")
-    _info("     https://console.cloud.google.com/apis/credentials")
-    _info("     → 'Crea credenziali' → 'ID client OAuth 2.0'")
-    _info("     → Tipo: 'Applicazione web'")
-    _info("     → Aggiungi in 'Origini JavaScript autorizzate':")
+    _info("Nel pannello del tuo provider:")
+    _info("  1. Crea un'app 'Web Application' (OAuth 2.0 / OIDC).")
+    _info("  2. Imposta come Callback/Redirect URL:")
 
-    # Leggi la porta frontend dal .env esistente o usa il default
-    frontend_port = "5173"
+    # Leggi la porta backend dal .env esistente o usa il default
+    backend_port = "8000"
     if os.path.exists(env_file):
         with open(env_file) as _f:
             for _line in _f:
-                if _line.startswith("FRONTEND_PORT="):
-                    frontend_port = _line.split("=", 1)[1].strip()
-    _info(f"        http://localhost:{frontend_port}")
-    _info("     → Clicca 'Crea' e copia il Client ID.")
-    _info("")
-    _info("  ℹ️  Il Client ID ha la forma:  1234567890-abc...xyz.apps.googleusercontent.com")
+                if _line.startswith("BACKEND_PORT="):
+                    backend_port = _line.split("=", 1)[1].strip()
+    redirect_uri = f"http://localhost:{backend_port}/api/v1/auth/oidc/callback"
+    _info(f"        {redirect_uri}")
+    _info("  3. Copia Client ID e Client Secret.")
 
-    google_client_id = _prompt("Google Client ID", required=True)
-    lines = _set_env(lines, "GOOGLE_CLIENT_ID", google_client_id)
-    lines = _set_env(lines, "VITE_GOOGLE_CLIENT_ID", google_client_id)  # Vite prefix for frontend
+    oidc_issuer = _prompt("OIDC Issuer URL", default="https://accounts.google.com", required=True)
+    oidc_client_id = _prompt("OIDC Client ID", required=True)
+    oidc_client_secret = _prompt("OIDC Client Secret (lascia vuoto se public client)", default="")
+    lines = _set_env(lines, "OIDC_ISSUER", oidc_issuer)
+    lines = _set_env(lines, "OIDC_CLIENT_ID", oidc_client_id)
+    lines = _set_env(lines, "OIDC_CLIENT_SECRET", oidc_client_secret)
+    lines = _set_env(lines, "OIDC_REDIRECT_URI", redirect_uri)
 
     # ── Sicurezza ──────────────────────────────────────────────────────────────
     _header("Sicurezza")

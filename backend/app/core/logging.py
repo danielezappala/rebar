@@ -58,14 +58,14 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         request_id_var.set(req_id)
 
-        # Try to extract user_id from session (best-effort, no DB hit)
+        # Extract user_id from session cookie (best-effort, no DB hit)
         try:
             from app.auth.session import session_manager
-            from starlette.requests import Request as StarletteRequest
             cookie = request.cookies.get("session_id")
             if cookie:
-                uid = session_manager.get_user_id(cookie)
-                user_id_var.set(uid)
+                session_data = session_manager.get_session_data(cookie)
+                if session_data:
+                    user_id_var.set(session_data.get("user_id"))
         except Exception:
             pass
 
@@ -73,30 +73,15 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         response: Response = await call_next(request)
         duration_ms = round((time.perf_counter() - t0) * 1000, 1)
 
-        # Skip health / static noise
         if request.url.path not in ("/health", "/"):
             self._logger.info(
-                "%s %s %s",
+                "%s %s %s %.1fms",
                 request.method,
                 request.url.path,
                 response.status_code,
-                extra={},
+                duration_ms,
+                extra={"duration_ms": duration_ms},
             )
-            # Structured extra via direct JSON write to avoid formatter re-encoding
-            log_record = {
-                "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "level": "INFO",
-                "logger": "app.access",
-                "request_id": req_id,
-                "method": request.method,
-                "path": str(request.url.path),
-                "status": response.status_code,
-                "duration_ms": duration_ms,
-            }
-            uid = user_id_var.get(None)
-            if uid:
-                log_record["user_id"] = uid
-            print(json.dumps(log_record, ensure_ascii=False), flush=True)
 
         response.headers["X-Request-ID"] = req_id
         return response

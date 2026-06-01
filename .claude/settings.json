@@ -9,7 +9,9 @@
       "Bash(docker volume *)",
       "Bash(awk '{print $2}')",
       "Bash(xargs -r docker volume rm)",
-      "Bash(curl -s http://localhost:8003/api/v1/auth/me)"
+      "Bash(curl -s http://localhost:8003/api/v1/auth/me)",
+      "Bash(lsof -iTCP -sTCP:LISTEN -P)",
+      "Bash(awk '{print $1, $3, $9}')"
     ]
   }
 }

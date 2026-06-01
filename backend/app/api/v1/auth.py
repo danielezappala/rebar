@@ -29,7 +29,7 @@ def _set_session_cookie(response: Response, user_id: int) -> None:
         key="session_id",
         value=signed,
         httponly=True,
-        secure=False,  # True in produzione HTTPS
+        secure=settings.ENVIRONMENT not in ("development", "test"),
         samesite="lax",
         max_age=7 * 24 * 3600,
     )

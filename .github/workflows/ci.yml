@@ -25,6 +25,16 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     defaults:
       run:
         working-directory: backend
@@ -38,7 +48,10 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -e ".[test]"
+        run: pip install -e ".[test]" ruff
+
+      - name: Lint (ruff)
+        run: ruff check app
 
       - name: Run tests
         env:
@@ -71,6 +84,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Lint (eslint)
+        run: npm run lint
+
       - run: npm test
 
   frontend-build:
@@ -92,6 +108,4 @@ jobs:
       - run: npm ci
 
       - name: Build
-        env:
-          VITE_GOOGLE_CLIENT_ID: dummy-client-id-for-build
         run: npm run build

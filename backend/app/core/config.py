@@ -1,3 +1,4 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
@@ -81,6 +82,16 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str | None = None
     SMTP_FROM: str = "noreply@scaffolding.local"
     SMTP_TLS: bool = False
+
+    @model_validator(mode="after")
+    def _require_oidc_client_id(self) -> "Settings":
+        if self.ENVIRONMENT not in ("test", "ci") and not self.OIDC_CLIENT_ID:
+            raise ValueError(
+                "OIDC_CLIENT_ID is not set.\n"
+                "Add OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET to your .env file.\n"
+                "See .env.example for instructions."
+            )
+        return self
 
     model_config = SettingsConfigDict(case_sensitive=True, env_file=".env", extra="ignore")
 

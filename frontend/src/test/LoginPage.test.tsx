@@ -31,6 +31,7 @@ describe('LoginPage', () => {
         <LoginPage />
       </MemoryRouter>
     );
-    expect(screen.getByText(/sign in with your account/i)).toBeInTheDocument();
+    // The i18n mock returns the key itself (e.g. "login.sso_button")
+    expect(screen.getByText('login.sso_button')).toBeInTheDocument();
   });
 });

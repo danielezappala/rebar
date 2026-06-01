@@ -65,7 +65,8 @@ def update_env_file(backend_port, frontend_port):
     print(f"   - Frontend: {frontend_port}")
 
 if __name__ == "__main__":
-    # Partiamo da porte standard ma diverse se sappiamo che ci sono conflitti comuni
-    b_port = find_free_port(8000)
-    f_port = find_free_port(5173)
+    # 8000-8009: Docker interno e Colima SSH mux — partiamo da 8010
+    # 5173-5176: Vite di altri progetti e Colima SSH mux — partiamo da 5177
+    b_port = find_free_port(8010)
+    f_port = find_free_port(5177)
     update_env_file(b_port, f_port)
