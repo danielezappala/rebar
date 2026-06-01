@@ -41,6 +41,11 @@ export const deleteTransition = async (defId: number, transitionId: number): Pro
   await api.delete(`/workflows/definitions/${defId}/transitions/${transitionId}`);
 };
 
+export const getRegisteredGuards = async (): Promise<string[]> => {
+  const { data } = await api.get('/workflows/guards');
+  return data;
+};
+
 // ── Instances ─────────────────────────────────────────────────────────────────
 
 export const getInstances = async (params?: {

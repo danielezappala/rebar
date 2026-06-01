@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { getDefinition, addTransition, deleteTransition } from './api';
+import { getDefinition, addTransition, deleteTransition, getRegisteredGuards } from './api';
 import { StateBadge } from './WorkflowWidget';
 import type { WorkflowTransitionCreate } from './types';
 import { Button } from '@/components/ui/button';
@@ -33,9 +33,14 @@ const DefinitionDetailPage: React.FC = () => {
   const qc = useQueryClient();
   const defId = Number(id);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<WorkflowTransitionCreate>({ from_state: '', to_state: '', name: '', required_permission: '', sort_order: 0 });
+  const [form, setForm] = useState<WorkflowTransitionCreate>({ from_state: '', to_state: '', name: '', required_permission: '', guard_hook: null, sort_order: 0 });
   const [fromState, setFromState] = useState('_none');
   const [toState, setToState] = useState('_none');
+
+  const { data: guards = [] } = useQuery({
+    queryKey: ['workflow-guards'],
+    queryFn: getRegisteredGuards,
+  });
 
   const { data: def, isLoading, isError } = useQuery({
     queryKey: ['workflow-definition', defId],
@@ -150,14 +155,34 @@ const DefinitionDetailPage: React.FC = () => {
                   />
                 </div>
               </div>
-              <div>
-                <Label className="text-xs font-medium text-gray-700 mb-1">{t('workflows.transition.form.permission')}</Label>
-                <Input
-                  value={form.required_permission || ''}
-                  onChange={e => setForm(f => ({ ...f, required_permission: e.target.value }))}
-                  placeholder="es. invoices.approve"
-                  className="font-mono"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-medium text-gray-700 mb-1">{t('workflows.transition.form.permission')}</Label>
+                  <Input
+                    value={form.required_permission || ''}
+                    onChange={e => setForm(f => ({ ...f, required_permission: e.target.value }))}
+                    placeholder="es. invoices.approve"
+                    className="font-mono"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-gray-700 mb-1">{t('workflows.transition.form.guard_hook')}</Label>
+                  <Select
+                    value={form.guard_hook ?? '_none'}
+                    onValueChange={val => setForm(f => ({ ...f, guard_hook: val === '_none' ? null : val }))}
+                  >
+                    <SelectTrigger className="w-full font-mono text-sm">
+                      <SelectValue placeholder="Nessun guard" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="_none">— nessun guard</SelectItem>
+                      {guards.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  {guards.length === 0 && (
+                    <p className="mt-1 text-xs text-gray-400">Nessun guard registrato nell'app</p>
+                  )}
+                </div>
               </div>
               <div className="flex justify-end">
                 <Button type="submit" size="sm" disabled={addMutation.isPending}>
@@ -173,7 +198,8 @@ const DefinitionDetailPage: React.FC = () => {
                 <TableHead>{t('workflows.col.from')}</TableHead>
                 <TableHead>{t('workflows.col.to')}</TableHead>
                 <TableHead>{t('workflows.transition.form.name')}</TableHead>
-                <TableHead>{t('workflows.transition.form.permission')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('workflows.transition.form.permission')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('workflows.transition.form.guard_hook')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -183,7 +209,8 @@ const DefinitionDetailPage: React.FC = () => {
                   <TableCell className="font-mono text-xs text-gray-600">{tr.from_state}</TableCell>
                   <TableCell className="font-mono text-xs text-gray-600">{tr.to_state}</TableCell>
                   <TableCell className="text-gray-800">{tr.name}</TableCell>
-                  <TableCell className="font-mono text-xs text-gray-500">{tr.required_permission || '—'}</TableCell>
+                  <TableCell className="hidden sm:table-cell font-mono text-xs text-gray-500">{tr.required_permission || '—'}</TableCell>
+                  <TableCell className="hidden md:table-cell font-mono text-xs text-gray-500">{tr.guard_hook || '—'}</TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"

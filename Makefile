@@ -1,4 +1,4 @@
-.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs
+.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs finalize
 
 start:
 	@bash scripts/start.sh
@@ -47,6 +47,9 @@ logs:
 
 clean:
 	@bash scripts/clean.sh
+
+finalize:
+	@python3 scripts/finalize.py
 
 sync-agent-docs:
 	@cp CLAUDE.md AGENTS.md && cp CLAUDE.md GEMINI.md

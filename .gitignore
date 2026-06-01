@@ -4,6 +4,9 @@
 .env.production
 .env.staging
 
+# Setup state
+.personalized
+
 # Python
 __pycache__/
 *.py[cod]

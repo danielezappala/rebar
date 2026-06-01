@@ -3,6 +3,22 @@
 Full-stack management scaffold: FastAPI backend + React/Vite frontend + PostgreSQL + Redis + Celery.
 Monorepo layout: `backend/`, `frontend/`, Docker Compose at root.
 
+## Script di inizializzazione — quando suggerirli
+
+Lo scaffolding ha tre script di setup con responsabilità distinte. Suggeriscili proattivamente al momento giusto:
+
+| Script | Comando | Quando suggerirlo |
+|---|---|---|
+| `scripts/setup.py` | `make setup` | Prima esecuzione del progetto: nome, slug, OIDC, .env |
+| `scripts/finalize.py` | `make finalize` | Prima del primo deploy pubblico: favicon, logo, colore primario |
+| `scripts/deploy_setup.py` | `make deploy-setup` | Quando l'utente vuole fare deploy su VPS: dominio, Traefik, .env.production |
+
+**Regole per gli agenti:**
+- Se l'utente chiede di cambiare **favicon, logo, colori** → suggerisci `make finalize`
+- Se l'utente vuole fare **deploy** e non ha ancora configurato la produzione → suggerisci `make deploy-setup`
+- Se il file `.personalized` non esiste → il progetto non è stato ancora personalizzato → suggerisci `make setup`
+- Se l'utente modifica `CLAUDE.md` → ricordagli di eseguire `make sync-agent-docs`
+
 ## Common commands
 
 ```bash
@@ -167,6 +183,112 @@ const label = t('users.title');
 
 ### Error handling
 Use the global toast system for user-facing errors. Don't use `alert()` or `console.error()` alone.
+
+---
+
+## Workflow engine — guard hooks
+
+Le transizioni workflow supportano **guard hook** applicativi: condizioni business che devono essere soddisfatte prima che una transizione possa avvenire.
+
+### Registrare un guard
+
+```python
+# backend/app/guards.py  (crea questo file nel progetto derivato)
+from app.core.workflow_guards import workflow_guard
+
+@workflow_guard("invoices.can_approve")
+async def can_approve(instance, db):
+    from app.repositories.invoice import InvoiceRepository
+    invoice = await InvoiceRepository(db).get_by_id(instance.entity_id)
+    if not invoice.lines:
+        return False, "Nessuna riga presente"
+    if invoice.total <= 0:
+        return False, "Il totale deve essere positivo"
+    return True, None
+```
+
+### Caricare i guard all'avvio
+
+In `backend/app/core/startup.py` importa il modulo con i guard:
+
+```python
+import app.guards  # registra tutti i @workflow_guard
+```
+
+### Assegnare il guard a una transizione
+
+Nel form di creazione/modifica transizione, imposta `guard_hook` con il nome registrato:
+
+```json
+{ "guard_hook": "invoices.can_approve" }
+```
+
+Il service valida il guard **dopo** il check permesso e **prima** dell'aggiornamento stato. Se il guard restituisce `False`, la transizione viene bloccata con HTTP 409 e il motivo come messaggio.
+
+### Signature del guard
+
+```python
+async def my_guard(
+    instance: WorkflowInstance,  # app.models.workflow.WorkflowInstance
+    db: AsyncSession,            # sessione DB per caricare entità correlate
+) -> tuple[bool, str | None]:   # (consentito, messaggio_errore_o_None)
+```
+
+### Cosa NON fare
+- Non usare espressioni JSON nell'engine — la logica business appartiene al progetto derivato
+- Non sollevare eccezioni nel guard — restituire `(False, "motivo")`
+- Non chiamare `db.commit()` nel guard — è read-only
+
+### Mobile / responsive patterns
+Breakpoints in use: `sm` (640px) e `md` (768px). Non usare `lg` o superiori salvo eccezioni motivate.
+
+**Layout generale**
+- Il layout è `flex h-screen overflow-hidden`: sidebar + colonna principale
+- Padding pagina: `px-4 md:px-8 py-6` — più stretto su mobile
+- Flex children con contenuto testuale: sempre `min-w-0` per evitare overflow
+
+**Sidebar su mobile**
+- Su mobile la sidebar è un drawer slide-in controllato da `mobileOpen` (stato in `AppLayout`)
+- Il backdrop è `fixed inset-0 bg-black/50 z-40 md:hidden`
+- L'hamburger è `md:hidden` nella Topbar
+- Non confondere `collapsed` (desktop) con `mobileOpen` (mobile): sono stati indipendenti
+
+**Elementi nascosti su mobile**
+- Search bar: `hidden md:flex`
+- Colonne tabella secondarie: `hidden sm:table-cell`
+- Pulsanti non critici nella topbar: `hidden md:grid`
+- Breadcrumb intermedi: `hidden sm:inline` — su mobile si mostra solo l'ultimo segmento
+
+**Tabelle responsive — pattern obbligatorio**
+Le tabelle devono seguire questo pattern: colonne secondarie nascoste su mobile con riga espandibile:
+```tsx
+// Intestazione — colonne secondarie nascoste su mobile
+<TableHead className="hidden sm:table-cell">{t('col.secondary')}</TableHead>
+<TableHead className="sm:hidden w-8" />  {/* chevron expand */}
+
+// Riga — colonne secondarie nascoste, chevron visibile su mobile
+<TableCell className="hidden sm:table-cell">{item.secondary}</TableCell>
+<TableCell className="sm:hidden w-8 cursor-pointer" onClick={() => toggle(item.id)}>
+  <ChevronDown size={16} />
+</TableCell>
+
+// Riga espansa — visibile solo su mobile
+<TableRow className="sm:hidden">
+  <TableCell colSpan={99} className="pb-3 px-4 pt-0">
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+      <dt>{t('col.secondary')}</dt><dd>{item.secondary}</dd>
+    </dl>
+  </TableCell>
+</TableRow>
+```
+
+**Griglie responsive**
+- Stat card: `grid-cols-2 md:grid-cols-4`
+- Contenuto affiancato: `grid-cols-1 md:grid-cols-2`
+
+**Testo**
+- Testo lungo in celle/liste: `truncate` per evitare overflow
+- Non usare larghezze fisse su elementi che contengono testo variabile
 
 ---
 

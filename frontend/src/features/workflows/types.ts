@@ -24,6 +24,7 @@ export interface WorkflowTransition {
   name: string;
   required_permission: string | null;
   side_effects: TransitionSideEffects | null;
+  guard_hook: string | null;
   sort_order: number;
 }
 
@@ -89,5 +90,6 @@ export interface WorkflowTransitionCreate {
   name: string;
   required_permission?: string;
   side_effects?: TransitionSideEffects;
+  guard_hook?: string | null;
   sort_order?: number;
 }

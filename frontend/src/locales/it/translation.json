@@ -1,6 +1,5 @@
 {
   "app.name": "Scaffolding",
-
   "nav.dashboard": "Dashboard",
   "nav.users": "Utenti",
   "nav.roles": "Ruoli",
@@ -11,7 +10,6 @@
   "nav.system": "Sistema",
   "nav.section_admin": "Amministrazione",
   "nav.logout": "Esci",
-
   "attachments.title": "Allegati",
   "attachments.upload": "Carica file",
   "attachments.uploaded": "File caricato",
@@ -45,7 +43,6 @@
   "common.page_of": "pagina {{current}} di {{total}}",
   "common.status.active": "Attivo",
   "common.status.deactivated": "Disattivato",
-
   "dashboard.title": "Dashboard",
   "dashboard.welcome": "Panoramica del sistema in tempo reale.",
   "dashboard.stat.users": "Utenti attivi",
@@ -56,7 +53,6 @@
   "dashboard.stat.audit_24h": "Audit (24h)",
   "dashboard.section.jobs_status": "Stato job (totale)",
   "dashboard.section.recent_audit": "Attività recente",
-
   "login.title": "Accedi allo Scaffolding",
   "login.subtitle": "Scegli il metodo di accesso",
   "login.tab_sso": "SSO",
@@ -80,7 +76,6 @@
   "auth.reset.mismatch": "Le password non coincidono.",
   "auth.reset.too_short": "La password deve essere di almeno 8 caratteri.",
   "auth.reset.invalid_link": "Link non valido o scaduto.",
-
   "users.title": "Utenti",
   "users.search_placeholder": "Cerca per email o nome...",
   "users.col.user": "Utente",
@@ -112,7 +107,6 @@
   "users.roles_section": "Ruoli assegnati",
   "users.no_roles": "Nessun ruolo assegnato.",
   "users.select_role": "Seleziona un ruolo...",
-
   "roles.title": "Ruoli",
   "roles.new": "Nuovo ruolo",
   "roles.col.role": "Ruolo",
@@ -134,7 +128,6 @@
   "roles.permissions_section": "Permessi ({{count}})",
   "roles.no_permissions": "Nessun permesso assegnato.",
   "roles.select_permission": "Seleziona un permesso...",
-
   "jobs.title": "Jobs",
   "jobs.export_users_csv": "Export Utenti CSV",
   "jobs.export_starting": "Avvio...",
@@ -168,7 +161,6 @@
   "jobs.detail.cancel_confirm": "Cancellare il job?",
   "jobs.detail.not_found": "Job non trovato.",
   "jobs.back": "← Jobs",
-
   "audit.title": "Audit Log",
   "audit.events_count": "{{count}} eventi",
   "audit.filter.action": "Azione",
@@ -185,9 +177,7 @@
   "audit.no_results": "Nessun evento trovato.",
   "audit.error": "Errore nel caricamento dell'audit log.",
   "audit.count": "{{count}} eventi",
-
   "lang.switch": "EN",
-
   "notifications.title": "Notifiche",
   "notifications.status_title": "Configurazione SMTP",
   "notifications.status.enabled": "Email abilitate",
@@ -203,7 +193,6 @@
   "notifications.test_sending": "Invio...",
   "notifications.test_sent": "Email accodata per {{to}}",
   "notifications.test_error": "Errore nell'invio dell'email.",
-
   "system.title": "Informazioni di sistema",
   "system.last_updated": "Aggiornato alle {{time}}",
   "system.auto_refresh": "aggiornamento ogni 30s",
@@ -223,10 +212,8 @@
   "system.status.ok": "OK",
   "system.status.error": "Errore",
   "system.no_workers": "Nessun worker attivo.",
-
   "nav.workflow_definitions": "WF Definizioni",
   "nav.workflow_instances": "WF Istanze",
-
   "workflows.instances": "Istanze Workflow",
   "workflows.current_state": "Stato attuale",
   "workflows.comment_placeholder": "Commento (opzionale)...",
@@ -245,7 +232,6 @@
   "workflows.history.empty": "Nessuna transizione registrata.",
   "workflows.error.load": "Errore nel caricamento dei workflow.",
   "workflows.error.not_found": "Istanza non trovata.",
-
   "workflows.def.title": "Definizioni Workflow",
   "workflows.def.new": "Nuova definizione",
   "workflows.def.back": "← Torna alle definizioni",
@@ -261,20 +247,17 @@
   "workflows.def.form.key": "Key (univoca)",
   "workflows.def.form.description": "Descrizione",
   "workflows.def.form.initial_state": "Stato iniziale",
-  "workflows.def.form.states_json": "Stati (JSON)",
   "workflows.def.json_error": "JSON non valido. Controlla il formato.",
   "workflows.def.delete_confirm": "Eliminare la definizione \"{{name}}\"?",
   "workflows.def.states_section": "Stati",
   "workflows.def.transitions_section": "Transizioni",
   "workflows.def.initial_state_label": "Stato iniziale",
-
   "workflows.transition.add": "Aggiungi transizione",
   "workflows.transition.form.from": "Da stato",
   "workflows.transition.form.to": "A stato",
   "workflows.transition.form.name": "Nome transizione",
   "workflows.transition.form.permission": "Permesso richiesto",
   "workflows.transition.delete_confirm": "Eliminare questa transizione?",
-
   "profile.title": "Il mio profilo",
   "profile.field.name": "Nome",
   "profile.field.email": "Email",
@@ -284,5 +267,8 @@
   "profile.save_error": "Errore durante il salvataggio.",
   "profile.no_roles": "Nessun ruolo assegnato.",
   "profile.section.roles": "Ruoli",
-  "profile.section.permissions": "Permessi"
+  "profile.section.permissions": "Permessi",
+  "workflows.def.form.states": "Stati",
+  "workflows.def.form.add_state": "Aggiungi stato",
+  "workflows.transition.form.guard_hook": "Guard hook"
 }

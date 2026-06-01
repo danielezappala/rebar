@@ -38,6 +38,7 @@ class WorkflowTransition(Base):
     name                = Column(String, nullable=False)
     required_permission = Column(String, nullable=True)
     side_effects        = Column(JSONB, nullable=True)   # {on_enter: {task, queue, params}}
+    guard_hook          = Column(String, nullable=True)  # nome hook registrato via @workflow_guard
     sort_order          = Column(Integer, nullable=False, default=0)
 
     definition = relationship("WorkflowDefinition", back_populates="transitions", lazy="noload")

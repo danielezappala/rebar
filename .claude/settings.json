@@ -12,7 +12,14 @@
       "Bash(curl -s http://localhost:8003/api/v1/auth/me)",
       "Bash(lsof -iTCP -sTCP:LISTEN -P)",
       "Bash(awk '{print $1, $3, $9}')",
-      "Edit(/.claude/skills/sync-agent-docs/**)"
+      "Edit(/.claude/skills/sync-agent-docs/**)",
+      "Bash(mkdir -p /Users/daniele/Documents/Development/New_scaffolding/.claude/skills/acquire-codebase-knowledge/assets/templates)",
+      "Bash(mkdir -p /Users/daniele/Documents/Development/New_scaffolding/.claude/skills/acquire-codebase-knowledge/references)",
+      "Bash(mkdir -p /Users/daniele/Documents/Development/New_scaffolding/.claude/skills/acquire-codebase-knowledge/scripts)",
+      "Bash(gh api *)",
+      "Edit(/.claude/skills/acquire-codebase-knowledge/**)",
+      "Bash(find /Users/daniele -maxdepth 5 -name \"*.md\" -path \"*/acquire-codebase*\" 2>/dev/null | head -20)",
+      "Read(//Users/daniele/**)"
     ]
   }
 }

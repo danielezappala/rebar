@@ -1,0 +1,448 @@
+
+=== DIRECTORY TREE (max depth 3, source files only) ===
+.DS_Store
+.claude
+.claude/settings.json
+.claude/settings.local.json
+.claude/skills
+.claude/skills/acquire-codebase-knowledge
+.claude/skills/acquire-codebase-knowledge/SKILL.md
+.claude/skills/acquire-codebase-knowledge/assets
+.claude/skills/acquire-codebase-knowledge/references
+.claude/skills/acquire-codebase-knowledge/scripts
+.claude/skills/sync-agent-docs
+.claude/skills/sync-agent-docs/SKILL.md
+.cursor
+.cursor/rules
+.cursor/rules/backend.mdc
+.cursor/rules/frontend.mdc
+.cursor/rules/general.mdc
+.env
+.env.example
+.env.production.example
+.github
+.github/copilot-instructions.md
+.github/workflows
+.github/workflows/ci.yml
+.github/workflows/release.yml
+.gitignore
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+Makefile
+README.md
+VERSION
+backend
+backend/.coverage
+backend/.pytest_cache
+backend/.pytest_cache/.gitignore
+backend/.pytest_cache/CACHEDIR.TAG
+backend/.pytest_cache/README.md
+backend/.pytest_cache/v
+backend/.pytest_cache/v/cache
+backend/Dockerfile
+backend/README.md
+backend/alembic
+backend/alembic/README
+backend/alembic/env.py
+backend/alembic/script.py.mako
+backend/alembic/versions
+backend/alembic/versions/19d3d5f84267_initial_tables.py
+backend/alembic/versions/3f61e46c81e1_add_jobs_table.py
+backend/alembic/versions/8bd6a45b9278_add_workflow_tables.py
+backend/alembic/versions/a4c9e1f73b20_add_hashed_password_to_users.py
+backend/alembic/versions/b1d76c429866_add_rbac_tables.py
+backend/alembic/versions/c3d7e2b91a45_add_attachments_table.py
+backend/alembic/versions/de2b0a24422c_add_audit_events_table.py
+backend/alembic.ini
+backend/app
+backend/app/__init__.py
+backend/app/api
+backend/app/api/__init__.py
+backend/app/api/v1
+backend/app/audit
+backend/app/audit/__init__.py
+backend/app/audit/logger.py
+backend/app/auth
+backend/app/auth/dependencies.py
+backend/app/auth/oidc.py
+backend/app/auth/password.py
+backend/app/auth/providers
+backend/app/auth/session.py
+backend/app/core
+backend/app/core/celery.py
+backend/app/core/config.py
+backend/app/core/limiter.py
+backend/app/core/logging.py
+backend/app/core/startup.py
+backend/app/core/storage.py
+backend/app/db
+backend/app/db/base.py
+backend/app/main.py
+backend/app/models
+backend/app/models/__init__.py
+backend/app/models/attachment.py
+backend/app/models/audit.py
+backend/app/models/job.py
+backend/app/models/rbac.py
+backend/app/models/user.py
+backend/app/models/workflow.py
+backend/app/repositories
+backend/app/repositories/__init__.py
+backend/app/repositories/audit.py
+backend/app/repositories/job.py
+backend/app/repositories/role.py
+backend/app/repositories/user.py
+backend/app/repositories/workflow.py
+backend/app/schemas
+backend/app/schemas/__init__.py
+backend/app/schemas/audit.py
+backend/app/schemas/job.py
+backend/app/schemas/role.py
+backend/app/schemas/system.py
+backend/app/schemas/user.py
+backend/app/schemas/workflow.py
+backend/app/scripts
+backend/app/scripts/__init__.py
+backend/app/scripts/seed.py
+backend/app/services
+backend/app/services/__init__.py
+backend/app/services/email.py
+backend/app/services/job.py
+backend/app/services/role.py
+backend/app/services/user.py
+backend/app/services/workflow.py
+backend/app/tasks
+backend/app/tasks/__init__.py
+backend/app/tasks/decorators.py
+backend/app/tasks/email_tasks.py
+backend/app/tasks/exports.py
+backend/celerybeat-schedule
+backend/pyproject.toml
+backend/tests
+backend/tests/__init__.py
+backend/tests/conftest.py
+backend/tests/test_audit.py
+backend/tests/test_auth_extended.py
+backend/tests/test_dashboard.py
+backend/tests/test_health.py
+backend/tests/test_jobs.py
+backend/tests/test_profile.py
+backend/tests/test_roles.py
+backend/tests/test_system.py
+backend/tests/test_users.py
+backend/tests/test_workflows.py
+docker-compose.override.yml.example
+docker-compose.prod.yml
+docker-compose.staging.yml
+docker-compose.yml
+docs
+docs/codebase
+docs/codebase/.codebase-scan.txt
+docs/scaffolding-gestionale.md
+frontend
+frontend/.gitignore
+frontend/Dockerfile
+frontend/Dockerfile.prod
+frontend/README.md
+frontend/components.json
+frontend/eslint.config.js
+frontend/index.html
+frontend/nginx.prod.conf
+frontend/package-lock.json
+frontend/package.json
+frontend/postcss.config.js
+frontend/public
+frontend/public/favicon.svg
+frontend/public/icons.svg
+frontend/src
+frontend/src/App.css
+frontend/src/App.tsx
+frontend/src/assets
+frontend/src/assets/hero.png
+frontend/src/assets/react.svg
+frontend/src/assets/vite.svg
+frontend/src/components
+frontend/src/components/AttachmentZone.tsx
+frontend/src/components/CommandPalette.tsx
+frontend/src/components/layout
+frontend/src/components/ui
+frontend/src/features
+frontend/src/features/audit
+frontend/src/features/auth
+frontend/src/features/dashboard
+frontend/src/features/jobs
+frontend/src/features/notifications
+frontend/src/features/profile
+frontend/src/features/roles
+frontend/src/features/system
+frontend/src/features/users
+frontend/src/features/workflows
+frontend/src/globals.d.ts
+frontend/src/hooks
+frontend/src/hooks/useDarkMode.ts
+frontend/src/hooks/useJobStream.ts
+frontend/src/hooks/usePermission.ts
+frontend/src/i18n.ts
+frontend/src/index.css
+frontend/src/lib
+frontend/src/lib/api.ts
+frontend/src/lib/utils.ts
+frontend/src/locales
+frontend/src/locales/en
+frontend/src/locales/it
+frontend/src/main.tsx
+frontend/src/test
+frontend/src/test/LoginPage.test.tsx
+frontend/src/test/SystemPage.test.tsx
+frontend/src/test/setup.ts
+frontend/tsconfig.app.json
+frontend/tsconfig.json
+frontend/tsconfig.node.json
+frontend/vite.config.ts
+
+=== STACK DETECTION (manifest files) ===
+
+--- Makefile ---
+.PHONY: start setup up down migrate migration seed test lint shell logs clean ports up-build deploy-setup deploy-prod deploy-staging sync-agent-docs finalize
+
+start:
+	@bash scripts/start.sh
+
+setup:
+	@python3 scripts/setup.py
+
+stop:
+	@bash scripts/stop.sh
+
+ports:
+	@python3 scripts/check_ports.py
+
+up: ports
+	docker compose up -d
+
+up-build: ports
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+migrate:
+	docker compose exec backend alembic upgrade head
+
+migration:
+	@read -p "Inserisci il messaggio della migrazione: " msg; \
+	docker compose exec backend alembic revision --autogenerate -m "$$msg"
+
+seed:
+	docker compose exec backend python app/scripts/seed.py
+
+test:
+	docker compose exec backend pytest
+	docker compose exec frontend npm test
+
+lint:
+	docker compose exec backend ruff check .
+	docker compose exec frontend npm run lint
+
+shell:
+	docker compose exec backend /bin/bash
+
+logs:
+	docker compose logs -f
+
+clean:
+	@bash scripts/clean.sh
+
+finalize:
+	@python3 scripts/finalize.py
+
+sync-agent-docs:
+	@cp CLAUDE.md AGENTS.md && cp CLAUDE.md GEMINI.md
+	@echo "✓ AGENTS.md e GEMINI.md sincronizzati con CLAUDE.md"
+
+deploy-setup:
+	@python3 scripts/deploy_setup.py
+
+deploy-prod:
+	docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+deploy-staging:
+	docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+
+bump:
+	@test -n "$(version)" || (echo "Uso: make bump version=X.Y.Z" && exit 1)
+	@echo "$(version)" > VERSION
+	@sed -i '' 's/^version = .*/version = "$(version)"/' backend/pyproject.toml
+	@sed -i '' 's/APP_VERSION: str = .*/APP_VERSION: str = "$(version)"/' backend/app/core/config.py
+	@cd frontend && npm version $(version) --no-git-tag-version --allow-same-version > /dev/null
+	@echo "✓ Versione aggiornata a $(version) (VERSION, pyproject.toml, config.py, package.json)"
+
+
+=== ENTRY POINTS ===
+No common entry points found. Check 'main' or 'scripts.start' in manifest files above.
+
+=== LINTING AND FORMATTING CONFIG ===
+No linting or formatting config files found in project root.
+
+=== ENVIRONMENT VARIABLE TEMPLATES ===
+--- .env.example ---
+# ─── Database ────────────────────────────────────────────────────────────────
+# In Docker Compose use the service name ("postgres").
+# Outside Docker use "localhost".
+POSTGRES_USER=app
+POSTGRES_PASSWORD=app
+POSTGRES_DB=app
+POSTGRES_SERVER=postgres
+
+# ─── Redis ───────────────────────────────────────────────────────────────────
+# In Docker Compose use the service name ("redis"). Outside Docker: "localhost".
+REDIS_HOST=redis
+REDIS_PORT=6379
+
+# ─── Authentication (OIDC — provider-agnostic) ───────────────────────────────
+# Works with any OIDC provider: Auth0, Keycloak, Microsoft Entra ID, Google, …
+#
+# Examples:
+#   Google:   OIDC_ISSUER=https://accounts.google.com
+#   Auth0:    OIDC_ISSUER=https://<tenant>.auth0.com
+#   Keycloak: OIDC_ISSUER=https://keycloak.example.com/realms/<realm>
+#
+# Create an OAuth 2.0 "Web Application" client in your provider and set
+# the Allowed Callback URL to the value of OIDC_REDIRECT_URI below.
+OIDC_ISSUER=https://accounts.google.com
+OIDC_CLIENT_ID=                  # OAuth 2.0 client ID from your provider
+OIDC_CLIENT_SECRET=              # client secret (leave blank for public clients)
+OIDC_REDIRECT_URI=http://localhost:8000/api/v1/auth/oidc/callback
+
+# Signing key for session cookies. Generate with:
+#   python -c "import secrets; print(secrets.token_hex(32))"
+SESSION_SECRET_KEY=change-me-in-production
+
+# ─── Application ─────────────────────────────────────────────────────────────
+APP_VERSION=0.1.0
+ENVIRONMENT=development          # development | staging | production
+
+# ─── CORS ────────────────────────────────────────────────────────────────────
+# In Docker Compose the frontend proxies /api through Vite, so this is rarely needed.
+# Uncomment and set for deployments where frontend and backend are on different origins.
+# BACKEND_CORS_ORIGINS=http://localhost:5173,https://app.example.com
+
+# ─── Ports ───────────────────────────────────────────────────────────────────
+# scripts/check_ports.py auto-assigns free ports; override here if needed.
+BACKEND_PORT=8000
+FRONTEND_PORT=5173
+FRONTEND_URL=http://localhost:5173   # must match FRONTEND_PORT; used for post-login redirect
+
+# ─── Seed ────────────────────────────────────────────────────────────────────
+# Email of the first superuser created by `make seed`. Leave blank to skip.
+INITIAL_SUPERUSER_EMAIL=admin@example.com
+INITIAL_SUPERUSER_NAME=Administrator
+
+# ─── Email / SMTP ────────────────────────────────────────────────────────────
+EMAILS_ENABLED=False             # set True to actually send emails
+SMTP_HOST=mailhog                # use "mailhog" with --profile debug; real host in production
+SMTP_PORT=1025
+SMTP_FROM=noreply@scaffolding.local
+SMTP_TLS=False                   # set True for SMTP_SSL (port 465)
+# SMTP_USER=                     # leave blank for unauthenticated SMTP (e.g. Mailhog)
+# SMTP_PASSWORD=
+
+# ─── Sentry (error tracking) ─────────────────────────────────────────────────
+# Create a project at https://sentry.io → Settings → Projects → DSN
+# Leave blank to disable error tracking.
+# SENTRY_DSN=https://<key>@<org>.ingest.sentry.io/<project>
+# SENTRY_TRACES_SAMPLE_RATE=0.1   # 0.0 = no tracing, 1.0 = 100% of requests
+
+# ─── Debug services (--profile debug) ────────────────────────────────────────
+FLOWER_BASIC_AUTH=admin:admin    # basic auth for Flower dashboard at :5555
+
+
+=== TODO / FIXME / HACK (production code only, test dirs excluded) ===
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:28: TODO_LIMIT = 60
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:291: """Search for TODO/FIXME/HACK comments."""
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:291: """Search for TODO/FIXME/HACK comments."""
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:291: """Search for TODO/FIXME/HACK comments."""
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:293: patterns = ["TODO", "FIXME", "HACK"]
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:293: patterns = ["TODO", "FIXME", "HACK"]
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:293: patterns = ["TODO", "FIXME", "HACK"]
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:320: return todos[:TODO_LIMIT]
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:617: # TODOs
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:620: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", todos, output_file)
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:620: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", todos, output_file)
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:620: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", todos, output_file)
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:622: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", ["None found."], output_file)
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:622: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", ["None found."], output_file)
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py:622: print_section("TODO / FIXME / HACK (production code only, test dirs excluded)", ["None found."], output_file)
+
+=== GIT RECENT COMMITS (last 20) ===
+a226acb feat: synchronize documentation files and update project rules for backend and frontend
+9b147d7 feat: add deployment setup script and configuration files for production and staging environments
+a33617a feat: implement OIDC authentication support and update related configurations
+83cca28 feat: implement OIDC client for provider-agnostic authentication
+e15fddb feat: add toast notifications for role and user actions, enhance dashboard with job stats and recent audit events
+cf1e777 feat: add UI components and improve configuration
+b1610cc feat: update styles and colors to align with Atlassian Design System
+0107944 feat: add Italian translations for the application
+
+=== HIGH-CHURN FILES (last 90 days, top 20) ===
+   5 backend/pyproject.toml
+   5 frontend/src/components/layout/AppLayout.tsx
+   4 .claude/settings.json
+   4 Makefile
+   4 backend/app/api/v1/auth.py
+   4 backend/app/core/config.py
+   4 frontend/src/App.tsx
+   4 frontend/src/components/layout/Sidebar.tsx
+   4 frontend/src/features/jobs/JobDetailPage.tsx
+   4 frontend/src/features/roles/RoleDetailPage.tsx
+   4 frontend/src/features/roles/RolesPage.tsx
+   4 frontend/src/features/users/UserDetailPage.tsx
+   4 frontend/src/features/users/UsersPage.tsx
+   4 frontend/src/features/workflows/DefinitionDetailPage.tsx
+   4 frontend/src/index.css
+   3 .env.example
+   3 .github/workflows/ci.yml
+   3 frontend/src/test/LoginPage.test.tsx
+   3 backend/app/api/v1/router.py
+   3 backend/app/main.py
+
+=== MONOREPO SIGNALS ===
+No monorepo signals detected.
+
+=== CODE METRICS ===
+Total files scanned: 216
+Total lines of code: 23780
+
+Files by language:
+  Python: 87
+  Other: 59
+  TypeScript/React: 43
+  TypeScript: 25
+  JavaScript: 2
+
+Top 10 largest files:
+frontend/package-lock.json: 330.4KB
+docs/scaffolding-gestionale.md: 25.4KB
+.claude/skills/acquire-codebase-knowledge/scripts/scan.py: 23.2KB
+scripts/setup.py: 17.2KB
+frontend/src/components/layout/Sidebar.tsx: 14.3KB
+frontend/src/index.css: 13.9KB
+backend/tests/test_workflows.py: 13.5KB
+scripts/deploy_setup.py: 13.0KB
+frontend/src/assets/hero.png: 12.8KB
+frontend/src/features/users/UsersPage.tsx: 11.8KB
+
+=== CI/CD PIPELINES ===
+CI/CD: GitHub Actions
+
+=== CONTAINERS & ORCHESTRATION ===
+Orchestration: Docker Compose found
+
+=== SECURITY & COMPLIANCE ===
+No security configs detected.
+
+=== PERFORMANCE & TESTING ===
+No performance testing configs detected.
+
+=== SCAN COMPLETE ===

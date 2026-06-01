@@ -53,6 +53,7 @@ class WorkflowTransitionCreate(BaseModel):
     name: str
     required_permission: str | None = None
     side_effects: TransitionSideEffects | None = None
+    guard_hook: str | None = None
     sort_order: int = 0
 
 
@@ -60,6 +61,7 @@ class WorkflowTransitionUpdate(BaseModel):
     name: str | None = None
     required_permission: str | None = None
     side_effects: TransitionSideEffects | None = None
+    guard_hook: str | None = None
     sort_order: int | None = None
 
 
@@ -72,6 +74,7 @@ class WorkflowTransitionResponse(BaseModel):
     name: str
     required_permission: str | None
     side_effects: TransitionSideEffects | None
+    guard_hook: str | None
     sort_order: int
 
 

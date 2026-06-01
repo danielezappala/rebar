@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -7,27 +7,98 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getDefinitions, createDefinition, deleteDefinition } from './api';
 import Badge from '../../components/ui/Badge';
-import type { WorkflowDefinitionCreate } from './types';
+import type { WorkflowStateConfig, WorkflowDefinitionCreate } from './types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
+  Table, TableHeader, TableBody, TableRow, TableHead, TableCell,
 } from '@/components/ui/table';
 
-const DEFAULT_STATES = JSON.stringify([
-  { name: 'draft', label: 'Bozza', is_terminal: false, color: 'gray' },
-  { name: 'active', label: 'Attivo', is_terminal: false, color: 'blue' },
-  { name: 'completed', label: 'Completato', is_terminal: true, color: 'green' },
-], null, 2);
+const STATE_COLORS = ['gray', 'blue', 'green', 'red', 'yellow', 'orange'] as const;
 
+const COLOR_DOT: Record<string, string> = {
+  gray: 'bg-gray-400', blue: 'bg-blue-500', green: 'bg-green-500',
+  red: 'bg-red-500', yellow: 'bg-yellow-400', orange: 'bg-orange-400',
+};
+
+const DEFAULT_STATES: WorkflowStateConfig[] = [
+  { name: 'draft',     label: 'Bozza',      is_terminal: false, color: 'gray'  },
+  { name: 'active',    label: 'Attivo',     is_terminal: false, color: 'blue'  },
+  { name: 'completed', label: 'Completato', is_terminal: true,  color: 'green' },
+];
+
+/* ── State row editor ────────────────────────────────────────────────────── */
+interface StateRowProps {
+  state: WorkflowStateConfig;
+  onChange: (s: WorkflowStateConfig) => void;
+  onRemove: () => void;
+  isInitial: boolean;
+  onSetInitial: () => void;
+}
+
+const StateRow: React.FC<StateRowProps> = ({ state, onChange, onRemove, isInitial, onSetInitial }) => (
+  <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-2 items-center py-2 border-b border-gray-100 last:border-0">
+    <Input
+      value={state.name}
+      onChange={e => onChange({ ...state, name: e.target.value.toLowerCase().replace(/\s/g, '_') })}
+      placeholder="nome_stato"
+      className="font-mono text-sm h-8"
+    />
+    <Input
+      value={state.label}
+      onChange={e => onChange({ ...state, label: e.target.value })}
+      placeholder="Etichetta"
+      className="text-sm h-8"
+    />
+    <Select value={state.color} onValueChange={v => onChange({ ...state, color: v as WorkflowStateConfig['color'] })}>
+      <SelectTrigger className="h-8 w-28">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {STATE_COLORS.map(c => (
+          <SelectItem key={c} value={c}>
+            <span className="flex items-center gap-2">
+              <span className={cn('w-2.5 h-2.5 rounded-full', COLOR_DOT[c])} />
+              {c}
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+    <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none whitespace-nowrap">
+      <input
+        type="checkbox"
+        checked={state.is_terminal}
+        onChange={e => onChange({ ...state, is_terminal: e.target.checked })}
+        className="rounded"
+      />
+      terminale
+    </label>
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={onSetInitial}
+        title="Imposta come stato iniziale"
+        className={cn(
+          'text-xs px-1.5 py-0.5 rounded border transition-colors',
+          isInitial
+            ? 'border-blue-400 bg-blue-50 text-blue-700'
+            : 'border-gray-200 text-gray-400 hover:border-blue-300 hover:text-blue-600',
+        )}
+      >
+        {isInitial ? '★ inizio' : '☆'}
+      </button>
+      <button type="button" onClick={onRemove} className="text-gray-300 hover:text-red-500 p-0.5">
+        <Trash2 size={14} />
+      </button>
+    </div>
+  </div>
+);
+
+/* ── Main page ───────────────────────────────────────────────────────────── */
 const DefinitionsPage: React.FC = () => {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -36,10 +107,10 @@ const DefinitionsPage: React.FC = () => {
   const toggle = (id: number) => setExpanded(prev => {
     const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next;
   });
-  const [form, setForm] = useState<{ key: string; name: string; description: string; initial_state: string; states_json: string }>({
-    key: '', name: '', description: '', initial_state: 'draft', states_json: DEFAULT_STATES,
-  });
-  const [jsonError, setJsonError] = useState('');
+
+  const [meta, setMeta] = useState({ key: '', name: '', description: '' });
+  const [states, setStates] = useState<WorkflowStateConfig[]>(DEFAULT_STATES);
+  const [initialState, setInitialState] = useState('draft');
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['workflow-definitions'],
@@ -51,7 +122,9 @@ const DefinitionsPage: React.FC = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['workflow-definitions'] });
       setShowForm(false);
-      setForm({ key: '', name: '', description: '', initial_state: 'draft', states_json: DEFAULT_STATES });
+      setMeta({ key: '', name: '', description: '' });
+      setStates(DEFAULT_STATES);
+      setInitialState('draft');
       toast.success(t('common.toast.created'));
     },
     onError: () => toast.error(t('common.toast.error')),
@@ -66,17 +139,37 @@ const DefinitionsPage: React.FC = () => {
     onError: () => toast.error(t('common.toast.error')),
   });
 
+  const addState = () => {
+    setStates(prev => [...prev, { name: '', label: '', is_terminal: false, color: 'gray' }]);
+  };
+
+  const updateState = (i: number, s: WorkflowStateConfig) => {
+    setStates(prev => prev.map((x, idx) => idx === i ? s : x));
+  };
+
+  const removeState = (i: number) => {
+    const removed = states[i];
+    setStates(prev => prev.filter((_, idx) => idx !== i));
+    if (initialState === removed.name) setInitialState('');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setJsonError('');
-    let states;
-    try {
-      states = JSON.parse(form.states_json);
-    } catch {
-      setJsonError(t('workflows.def.json_error'));
-      return;
-    }
-    createMutation.mutate({ key: form.key, name: form.name, description: form.description || undefined, states, initial_state: form.initial_state });
+    const errors: string[] = [];
+    if (!states.length) errors.push('Aggiungi almeno uno stato');
+    const names = states.map(s => s.name.trim());
+    if (names.some(n => !n)) errors.push('Tutti gli stati devono avere un nome');
+    if (new Set(names).size !== names.length) errors.push('I nomi degli stati devono essere univoci');
+    if (!initialState || !names.includes(initialState)) errors.push('Seleziona lo stato iniziale');
+    if (errors.length) { toast.error(errors[0]); return; }
+
+    createMutation.mutate({
+      key: meta.key,
+      name: meta.name,
+      description: meta.description || undefined,
+      states,
+      initial_state: initialState,
+    });
   };
 
   return (
@@ -91,52 +184,65 @@ const DefinitionsPage: React.FC = () => {
       {showForm && (
         <form onSubmit={handleSubmit}>
           <Card className="mb-6">
-            <CardContent className="p-6 space-y-4">
+            <CardContent className="p-6 space-y-5">
+
+              {/* Meta */}
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-medium text-gray-700 mb-1">{t('workflows.def.form.name')}</Label>
-                  <Input
-                    value={form.name}
-                    onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                    required
-                  />
+                <div className="space-y-1">
+                  <Label className="text-sm font-medium text-gray-700">{t('workflows.def.form.name')}</Label>
+                  <Input value={meta.name} onChange={e => setMeta(m => ({ ...m, name: e.target.value }))} required />
                 </div>
-                <div>
-                  <Label className="text-sm font-medium text-gray-700 mb-1">{t('workflows.def.form.key')}</Label>
-                  <Input
-                    value={form.key}
-                    onChange={e => setForm(f => ({ ...f, key: e.target.value }))}
-                    required
-                    className="font-mono"
-                  />
+                <div className="space-y-1">
+                  <Label className="text-sm font-medium text-gray-700">{t('workflows.def.form.key')}</Label>
+                  <Input value={meta.key} onChange={e => setMeta(m => ({ ...m, key: e.target.value }))} required className="font-mono" />
                 </div>
               </div>
-              <div>
-                <Label className="text-sm font-medium text-gray-700 mb-1">{t('workflows.def.form.description')}</Label>
-                <Input
-                  value={form.description}
-                  onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                />
+              <div className="space-y-1">
+                <Label className="text-sm font-medium text-gray-700">{t('workflows.def.form.description')}</Label>
+                <Input value={meta.description} onChange={e => setMeta(m => ({ ...m, description: e.target.value }))} />
               </div>
+
+              {/* State builder */}
               <div>
-                <Label className="text-sm font-medium text-gray-700 mb-1">{t('workflows.def.form.initial_state')}</Label>
-                <Input
-                  value={form.initial_state}
-                  onChange={e => setForm(f => ({ ...f, initial_state: e.target.value }))}
-                  required
-                  className="font-mono"
-                />
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-sm font-medium text-gray-700">{t('workflows.def.form.states')} ({states.length})</Label>
+                  <button type="button" onClick={addState} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800">
+                    <Plus size={13} /> {t('workflows.def.form.add_state')}
+                  </button>
+                </div>
+
+                {/* Column headers */}
+                <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-2 mb-1 px-0">
+                  <span className="text-xs text-gray-400">nome (slug)</span>
+                  <span className="text-xs text-gray-400">etichetta</span>
+                  <span className="text-xs text-gray-400 w-28">colore</span>
+                  <span className="text-xs text-gray-400 whitespace-nowrap">terminale</span>
+                  <span className="text-xs text-gray-400">inizio</span>
+                </div>
+
+                <div className="border border-gray-200 rounded-md px-3 bg-gray-50/50">
+                  {states.length === 0 && (
+                    <p className="py-4 text-sm text-gray-400 text-center">
+                      Nessuno stato — clicca "+ Aggiungi stato"
+                    </p>
+                  )}
+                  {states.map((s, i) => (
+                    <StateRow
+                      key={i}
+                      state={s}
+                      onChange={updated => updateState(i, updated)}
+                      onRemove={() => removeState(i)}
+                      isInitial={initialState === s.name}
+                      onSetInitial={() => setInitialState(s.name)}
+                    />
+                  ))}
+                </div>
+
+                {!initialState && states.length > 0 && (
+                  <p className="mt-1 text-xs text-amber-600">Clicca ☆ su uno stato per impostarlo come iniziale</p>
+                )}
               </div>
-              <div>
-                <Label className="text-sm font-medium text-gray-700 mb-1">{t('workflows.def.form.states_json')}</Label>
-                <Textarea
-                  value={form.states_json}
-                  onChange={e => setForm(f => ({ ...f, states_json: e.target.value }))}
-                  rows={8}
-                  className="font-mono"
-                />
-                {jsonError && <p className="mt-1 text-xs text-red-600">{jsonError}</p>}
-              </div>
+
               <div className="flex justify-end gap-3">
                 <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
                   {t('common.cancel')}

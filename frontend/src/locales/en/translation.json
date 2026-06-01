@@ -1,6 +1,5 @@
 {
   "app.name": "Scaffolding",
-
   "nav.dashboard": "Dashboard",
   "nav.users": "Users",
   "nav.roles": "Roles",
@@ -11,7 +10,6 @@
   "nav.system": "System",
   "nav.section_admin": "Administration",
   "nav.logout": "Logout",
-
   "attachments.title": "Attachments",
   "attachments.upload": "Upload file",
   "attachments.uploaded": "File uploaded",
@@ -45,7 +43,6 @@
   "common.page_of": "page {{current}} of {{total}}",
   "common.status.active": "Active",
   "common.status.deactivated": "Deactivated",
-
   "dashboard.title": "Dashboard",
   "dashboard.welcome": "Real-time system overview.",
   "dashboard.stat.users": "Active users",
@@ -56,7 +53,6 @@
   "dashboard.stat.audit_24h": "Audit (24h)",
   "dashboard.section.jobs_status": "Job status (all time)",
   "dashboard.section.recent_audit": "Recent activity",
-
   "login.title": "Sign in to Scaffolding",
   "login.subtitle": "Choose your sign-in method",
   "login.tab_sso": "SSO",
@@ -80,7 +76,6 @@
   "auth.reset.mismatch": "Passwords do not match.",
   "auth.reset.too_short": "Password must be at least 8 characters.",
   "auth.reset.invalid_link": "Invalid or expired link.",
-
   "users.title": "Users",
   "users.search_placeholder": "Search by email or name...",
   "users.col.user": "User",
@@ -112,7 +107,6 @@
   "users.roles_section": "Assigned roles",
   "users.no_roles": "No roles assigned.",
   "users.select_role": "Select a role...",
-
   "roles.title": "Roles",
   "roles.new": "New role",
   "roles.col.role": "Role",
@@ -134,7 +128,6 @@
   "roles.permissions_section": "Permissions ({{count}})",
   "roles.no_permissions": "No permissions assigned.",
   "roles.select_permission": "Select a permission...",
-
   "jobs.title": "Jobs",
   "jobs.export_users_csv": "Export Users CSV",
   "jobs.export_starting": "Starting...",
@@ -168,7 +161,6 @@
   "jobs.detail.cancel_confirm": "Cancel this job?",
   "jobs.detail.not_found": "Job not found.",
   "jobs.back": "← Jobs",
-
   "audit.title": "Audit Log",
   "audit.events_count": "{{count}} events",
   "audit.filter.action": "Action",
@@ -185,9 +177,7 @@
   "audit.no_results": "No events found.",
   "audit.error": "Error loading audit log.",
   "audit.count": "{{count}} events",
-
   "lang.switch": "IT",
-
   "notifications.title": "Notifications",
   "notifications.status_title": "SMTP Configuration",
   "notifications.status.enabled": "Emails enabled",
@@ -203,7 +193,6 @@
   "notifications.test_sending": "Sending...",
   "notifications.test_sent": "Email queued for {{to}}",
   "notifications.test_error": "Error sending the email.",
-
   "system.title": "System Information",
   "system.last_updated": "Updated at {{time}}",
   "system.auto_refresh": "auto-refreshing every 30s",
@@ -223,10 +212,8 @@
   "system.status.ok": "OK",
   "system.status.error": "Error",
   "system.no_workers": "No active workers.",
-
   "nav.workflow_definitions": "WF Definitions",
   "nav.workflow_instances": "WF Instances",
-
   "workflows.instances": "Workflow Instances",
   "workflows.current_state": "Current state",
   "workflows.comment_placeholder": "Comment (optional)...",
@@ -245,7 +232,6 @@
   "workflows.history.empty": "No transitions recorded.",
   "workflows.error.load": "Error loading workflows.",
   "workflows.error.not_found": "Instance not found.",
-
   "workflows.def.title": "Workflow Definitions",
   "workflows.def.new": "New definition",
   "workflows.def.back": "← Back to definitions",
@@ -261,20 +247,17 @@
   "workflows.def.form.key": "Key (unique)",
   "workflows.def.form.description": "Description",
   "workflows.def.form.initial_state": "Initial state",
-  "workflows.def.form.states_json": "States (JSON)",
   "workflows.def.json_error": "Invalid JSON. Check the format.",
   "workflows.def.delete_confirm": "Delete definition \"{{name}}\"?",
   "workflows.def.states_section": "States",
   "workflows.def.transitions_section": "Transitions",
   "workflows.def.initial_state_label": "Initial state",
-
   "workflows.transition.add": "Add transition",
   "workflows.transition.form.from": "From state",
   "workflows.transition.form.to": "To state",
   "workflows.transition.form.name": "Transition name",
   "workflows.transition.form.permission": "Required permission",
   "workflows.transition.delete_confirm": "Delete this transition?",
-
   "profile.title": "My profile",
   "profile.field.name": "Name",
   "profile.field.email": "Email",
@@ -284,5 +267,8 @@
   "profile.save_error": "Error saving changes.",
   "profile.no_roles": "No roles assigned.",
   "profile.section.roles": "Roles",
-  "profile.section.permissions": "Permissions"
+  "profile.section.permissions": "Permissions",
+  "workflows.def.form.states": "States",
+  "workflows.def.form.add_state": "Add state",
+  "workflows.transition.form.guard_hook": "Guard hook"
 }

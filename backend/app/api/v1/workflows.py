@@ -17,6 +17,17 @@ from app.audit import audit_log
 router = APIRouter()
 
 
+# ─── Guard hooks ──────────────────────────────────────────────────────────────
+
+@router.get("/guards", response_model=list[str])
+async def list_guards(
+    _: User = Depends(require_permission("workflows.admin")),
+):
+    """Restituisce i nomi dei guard hook registrati nell'applicazione."""
+    from app.core.workflow_guards import registered_guards
+    return registered_guards()
+
+
 # ─── Definitions ──────────────────────────────────────────────────────────────
 
 @router.get("/definitions", response_model=WorkflowDefinitionListResponse)

@@ -22,15 +22,21 @@ export interface SidebarProps {
 /* ── Logo mark ───────────────────────────────────────────────────────────── */
 function LogoMark({ size = 18 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none">
-      <path
-        d="M12 2.6 21 7.4v9.2L12 21.4 3 16.6V7.4z"
-        fill="rgba(255,255,255,.16)" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round"
-      />
-      <path
-        d="M8.4 15.5V8.5h3.4a2.3 2.3 0 0 1 0 4.6H8.4"
-        stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 32 32" width={size} height={size} fill="none">
+      {/* Palo sinistro */}
+      <rect x="3" y="2" width="3.5" height="28" rx="1.75" fill="white"/>
+      {/* Palo destro */}
+      <rect x="25.5" y="2" width="3.5" height="28" rx="1.75" fill="white"/>
+      {/* Traversa alta */}
+      <rect x="3" y="3.5" width="26" height="3" rx="1.5" fill="white"/>
+      {/* Traversa centrale */}
+      <rect x="3" y="14.5" width="26" height="3" rx="1.5" fill="white"/>
+      {/* Traversa bassa */}
+      <rect x="3" y="25.5" width="26" height="3" rx="1.5" fill="white"/>
+      {/* Diagonale */}
+      <line x1="6.5" y1="6.5" x2="25.5" y2="14.5" stroke="rgba(255,255,255,0.6)" strokeWidth="2" strokeLinecap="round"/>
+      {/* Pianale */}
+      <rect x="6.5" y="14.5" width="19" height="2" rx="1" fill="rgba(255,255,255,0.4)"/>
     </svg>
   );
 }

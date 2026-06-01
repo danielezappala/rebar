@@ -124,6 +124,19 @@ class WorkflowService:
                     detail=f"Permesso '{tr.required_permission}' richiesto per questa transizione",
                 )
 
+        # Guard hook — condizione applicativa sulla transizione
+        if tr.guard_hook:
+            from app.core.workflow_guards import run_guard
+            try:
+                allowed, reason = await run_guard(tr.guard_hook, instance, self.def_repo.db)
+            except KeyError as exc:
+                raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
+            if not allowed:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=reason or f"Condizione non soddisfatta per la transizione '{tr.name}'",
+                )
+
         from_state = instance.current_state
         to_state = tr.to_state
 
